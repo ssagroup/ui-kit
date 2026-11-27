@@ -7,6 +7,7 @@ import {
   DatePicker,
   DateRangePicker,
   Dropdown,
+  DurationField,
   DropdownOption,
   FileUpload,
   MultipleDropdown,
@@ -182,6 +183,15 @@ const Row = ({
             <TimePicker
               name="timePicker"
               label={label('TimePicker')}
+              disabled={disabled}
+              required={required}
+            />
+          </div>
+
+          <div data-field="DurationField">
+            <DurationField
+              name="durationField"
+              label={label('DurationField')}
               disabled={disabled}
               required={required}
             />

@@ -1,0 +1,113 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as DurationFieldStories from './DurationField.stories';
+import { DOCUMENTED_DURATION_FIELD_PROPS } from './DurationField.stories';
+
+<Meta of={DurationFieldStories} />
+
+# DurationField
+
+A field for a length of time (hours worked, a leave balance), not a time of day. Type `H:MM` or decimal hours. The value is whole **minutes**, so it is not capped at 24 hours. For a time of day, use [TimePicker](?path=/docs/components-timepicker--docs).
+
+```tsx
+import { DurationField } from '@ssa-ui-kit/core';
+
+const [minutes, setMinutes] = useState<number | null>();
+
+<DurationField name="hours" label="Hours" value={minutes} onChange={setMinutes} />
+<DurationField name="balance" allowNegative />
+<DurationField name="logged" showDropdown max={8 * 60} minuteStep={15} />
+```
+
+<Canvas of={DurationFieldStories.Default} />
+<Controls
+  of={DurationFieldStories.Default}
+  include={DOCUMENTED_DURATION_FIELD_PROPS}
+/>
+
+## Sizes
+
+- `size`: field height only. `large` 44px (default), `medium` 40px, `small` 36px, the same as the other form fields.
+
+<Canvas of={DurationFieldStories.Sizes} />
+
+## Typing
+
+| Typed                                          | Emitted     | Shown after blur |
+| ---------------------------------------------- | ----------- | ---------------- |
+| `8:00`, `8`                                    | `480`       | `8:00`           |
+| `10:5`                                         | `605`       | `10:05`          |
+| `:45`                                          | `45`        | `0:45`           |
+| `120:30`                                       | `7230`      | `120:30`         |
+| `3.5`, `3,5` (`allowDecimal`)                  | `210`       | `3:30`           |
+| `-1:15` (`allowNegative`)                      | `-75`       | `-1:15`          |
+| `2:70`, `abc`, `-1:00` without `allowNegative` | `null`      | as typed         |
+| (empty)                                        | `undefined` | empty            |
+
+- `allowDecimal` (default `true`): decimal hours with a dot or a comma, rounded to the nearest minute. Without it, a bare number still reads as whole hours.
+- `allowNegative` (default `false`): accepts a leading `-`, e.g. an overdrawn balance.
+- Hours are shown unpadded (`8:00`, not `08:00`).
+- **Validation is left to the app.** The field never rejects or rewrites what was typed: it keeps the text, emits `null`, and lets you set `status` and `helperText`. Values past `max` are emitted too.
+
+<Canvas of={DurationFieldStories.Typing} />
+
+## Icons
+
+- `icon`: any node at the end of the field, a 16px stopwatch (`time-tracking`) by default, so it reads differently from TimePicker's clock.
+- Without `showDropdown` the icon is decorative. With it, the icon is a button that toggles the dropdown.
+- `showIcon={false}` hides it. `placeholder` replaces the default `h:mm`.
+
+<Canvas of={DurationFieldStories.Icons} />
+
+## Dropdown
+
+- `showDropdown` (default `false`) adds hour and minute columns, the same columns as TimePicker. It suits short durations, since it lists every whole hour from `min` to `max`. Leave it off for balances that can reach hundreds of hours.
+- `min` / `max`: bounds of the dropdown, in minutes (default `0` and `1440`, i.e. `0:00`–`24:00`). Options outside them are disabled, and a pick past a bound moves to it (hour `24` with `:30` gives `24:00`). They never limit typing.
+- `minuteStep`: gap between listed minutes (default `1`). A value between steps highlights the step below it and is not rewritten.
+- Negative values show no selection in the dropdown.
+
+<Canvas of={DurationFieldStories.Dropdown} />
+
+## States
+
+- `status`: `basic` (default), `error` or `success`. Colours the border and `helperText`. The field never sets it itself.
+- `disabled` blocks typing and the dropdown.
+- `required` adds the red `*` to the label and sets `aria-required`.
+
+<Canvas of={DurationFieldStories.States} />
+
+## Example with content
+
+- **Controlled**: pass `value` and `onChange`. `undefined` clears the field. Setting `null` (e.g. a form reset) also clears a valid entry, but text that is not a duration stays on screen, since it already means `null`.
+- **In a form**: DurationField is not bound to react-hook-form. Wire it through `Controller` and put the rules in `validate`, telling `null` (not a duration) apart from `undefined` (empty).
+
+```tsx
+<Controller
+  name="minutes"
+  control={control}
+  rules={{
+    validate: (value) => {
+      if (value === undefined) return 'Enter the hours';
+      if (value === null) return 'Use 2:30 or 2.5';
+      return value <= 24 * 60 || 'No more than 24:00 a day';
+    },
+  }}
+  render={({ field, fieldState }) => (
+    <DurationField
+      {...field}
+      label="Hours"
+      status={fieldState.error ? 'error' : 'basic'}
+      helperText={fieldState.error?.message}
+    />
+  )}
+/>
+```
+
+<Canvas of={DurationFieldStories.ExamplesWithContent} />
+
+## Accessibility
+
+- The input's label is linked by `htmlFor`/`id`. The input has no `inputMode`: phone number pads have no `:` or `-`.
+- With `showDropdown`, the input is a `combobox` with `aria-expanded` and `aria-haspopup="listbox"`. **ArrowDown** opens the dropdown and moves focus to the hours column. **Escape** or **Enter** closes it and returns focus to the input.
+- Each column is a `listbox` (`Hours`, `Minutes`). **ArrowUp/ArrowDown/Home/End** change its value, and **Tab** moves between columns and back to the input.
+- The dropdown button is labelled "Open duration picker" / "Close duration picker". Without the dropdown, the icon is `aria-hidden`.
+- Put the expected format in `helperText` when you report a `null` value, e.g. "Use 2:30 or 2.5".

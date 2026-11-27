@@ -15,8 +15,10 @@ import Button from '@components/Button';
 import Icon from '@components/Icon';
 import Input from '@components/Input';
 import Label from '@components/Label';
-import { Popover, PopoverContent, PopoverTrigger } from '@components/Popover';
+import { Popover, PopoverTrigger } from '@components/Popover';
 import { TimePanel } from './components/TimePanel';
+import { TimePanelPopoverContent } from './components/TimePanelPopoverContent';
+import { useTimePanelDropdown } from './hooks/useTimePanelDropdown';
 import { FIELD_HEIGHTS } from './styles';
 import { TimeParts, TimePickerProps } from './types';
 import {
@@ -83,13 +85,13 @@ const TimePickerInner = (
     onChange,
   });
   const [draft, setDraft] = useState<Draft | null>(null);
-  const [isOpen, setIsOpenState] = useState(false);
-  // Bumped on every keyboard request to focus the columns, so a second
-  // ArrowDown while open still moves focus; 0 = opened by mouse.
-  const [focusRequest, setFocusRequest] = useState(0);
-  // Escape reaches both the input's handler and the popover's dismiss in one
-  // event; the ref sees the first close, so onClose fires once.
-  const isOpenRef = useRef(false);
+  const {
+    isOpen,
+    setOpen,
+    focusRequest,
+    handleInputKeyDown: handleDropdownKeyDown,
+    handlePanelKeyDown,
+  } = useTimePanelDropdown({ disabled, inputRef, onOpen, onClose });
   // AM/PM cannot be typed, so clearing the field and typing again must keep
   // the half of the day the user last had.
   const lastMeridiemRef = useRef<Meridiem>('AM');
@@ -108,18 +110,6 @@ const TimePickerInner = (
   } else if (parts) {
     text = formatDisplay(parts, format, hourCycle);
   }
-
-  const setOpen = (next: boolean, withPanelFocus = false) => {
-    if (next === isOpenRef.current || (next && disabled)) return;
-    isOpenRef.current = next;
-    setFocusRequest((current) => (next && withPanelFocus ? current + 1 : 0));
-    setIsOpenState(next);
-    if (next) {
-      onOpen?.();
-    } else {
-      onClose?.();
-    }
-  };
 
   const commit = (next: TimeParts | undefined) => {
     setDraft(null);
@@ -188,50 +178,8 @@ const TimePickerInner = (
   };
 
   const handleInputKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'ArrowDown') {
-      event.preventDefault();
-      if (isOpen) {
-        setFocusRequest((current) => current + 1);
-      } else {
-        setOpen(true, true);
-      }
-    } else if (event.key === 'Escape' && isOpen) {
-      event.preventDefault();
-      setOpen(false);
-    } else if (event.key === 'Enter' && isOpen) {
-      setOpen(false);
-    }
+    handleDropdownKeyDown(event);
     inputProps?.inputProps?.onKeyDown?.(event);
-  };
-
-  const closeAndRefocus = () => {
-    setOpen(false);
-    inputRef.current?.focus();
-  };
-
-  const handlePanelKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'Escape' || event.key === 'Enter') {
-      event.preventDefault();
-      closeAndRefocus();
-      return;
-    }
-    if (event.key === 'Tab') {
-      // The panel is portalled to the end of <body>, so tabbing out of it
-      // would skip the rest of the page; return to the field instead.
-      const columns = Array.from(
-        event.currentTarget
-          .closest('[data-time-panel]')
-          ?.querySelectorAll<HTMLElement>('[role=listbox]') ?? [],
-      );
-      const index = columns.indexOf(event.currentTarget);
-      const leaving = event.shiftKey
-        ? index <= 0
-        : index === columns.length - 1;
-      if (leaving) {
-        event.preventDefault();
-        closeAndRefocus();
-      }
-    }
   };
 
   const handlePanelChange = (next: TimeParts) => {
@@ -326,32 +274,20 @@ const TimePickerInner = (
             }}
           />
         </PopoverTrigger>
-        <PopoverContent
-          // Focus stays in the input so typing keeps working; ArrowDown
-          // moves it into the columns.
-          isFocusManagerDisabled
-          className={classNames?.dropdown}
-          css={{
-            background: theme.colors.white,
-            boxShadow: `-4px 4px 14px 0px ${theme.colors.greyDarker14}`,
-            borderRadius: 16,
-            zIndex: 100,
-          }}>
-          <div data-time-panel="">
-            <TimePanel
-              value={parts}
-              onChange={handlePanelChange}
-              format={format}
-              hourCycle={hourCycle}
-              minuteStep={minuteStep}
-              secondStep={secondStep}
-              range={range}
-              focusRequest={focusRequest}
-              onKeyDown={handlePanelKeyDown}
-              data-testid="timepicker-panel"
-            />
-          </div>
-        </PopoverContent>
+        <TimePanelPopoverContent className={classNames?.dropdown}>
+          <TimePanel
+            value={parts}
+            onChange={handlePanelChange}
+            format={format}
+            hourCycle={hourCycle}
+            minuteStep={minuteStep}
+            secondStep={secondStep}
+            range={range}
+            focusRequest={focusRequest}
+            onKeyDown={handlePanelKeyDown}
+            data-testid="timepicker-panel"
+          />
+        </TimePanelPopoverContent>
       </Popover>
     </>
   );

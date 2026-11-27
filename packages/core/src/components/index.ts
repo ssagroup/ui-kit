@@ -309,3 +309,5 @@ export * from './Divider';
 export type * from './Divider/types';
 export * from './TimePicker';
 export type * from './TimePicker/types';
+export * from './DurationField';
+export type * from './DurationField/types';

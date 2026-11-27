@@ -54,6 +54,11 @@ export interface TimePanelProps {
   /** Inclusive bounds; options entirely outside them are disabled. */
   range?: TimeRange;
   /**
+   * Replaces the clock's hour list, e.g. `0`–`24` unpadded for a duration.
+   * Use with `hourCycle={24}`; hours past 23 are allowed.
+   */
+  hourOptions?: Array<{ hour: number; label: string }>;
+  /**
    * Bump to move focus to the first column (keyboard opening). Any change to
    * a value above 0 focuses it, including on mount; 0 never does.
    */
@@ -109,6 +114,7 @@ export const TimePanel = ({
   minuteStep,
   secondStep,
   range = {},
+  hourOptions,
   focusRequest = 0,
   onKeyDown,
   className,
@@ -127,12 +133,13 @@ export const TimePanel = ({
   const secStep = normalizeStep(secondStep);
 
   const hours =
-    hourCycle === 12
+    hourOptions ??
+    (hourCycle === 12
       ? [12, ...range0To(12).slice(1)].map((hour12) => ({
           hour: from12Hour(hour12, meridiem),
           label: pad(hour12),
         }))
-      : range0To(24).map((hour) => ({ hour, label: pad(hour) }));
+      : range0To(24).map((hour) => ({ hour, label: pad(hour) })));
 
   const columns: ColumnDef[] = [
     {
