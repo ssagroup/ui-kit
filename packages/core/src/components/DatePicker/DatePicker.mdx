@@ -148,7 +148,8 @@ function ControlledDatePicker() {
 
 Set **`showTimePicker`** to add hours and minutes columns beside the calendar. The
 field's format and mask gain a **` HH:mm`** suffix, and the emitted **`Date`** keeps its
-time instead of being floored to midnight:
+time instead of being floored to midnight. The columns are the same as
+**TimePicker**'s dropdown: each scrolls on its own and shows its selected value in the top row.
 
 ```tsx
 <DatePicker

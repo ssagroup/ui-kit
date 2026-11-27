@@ -57,59 +57,6 @@ export const getRangeEdge = ({
   return isStart ? 'start' : 'end';
 };
 
-/**
- * Time panel shown beside the calendar. Figma lays the hours and minutes out
- * as rows of two 56×40 cells with an 8px gap; two scrolling columns in one
- * scroll container produce the same result while keeping the lists independent.
- */
-export const TimePanel = styled.div`
-  display: flex;
-  gap: 8px;
-  align-self: stretch;
-  padding: 24px 24px 0 0;
-  height: 100%;
-  overflow: hidden;
-`;
-
-/**
- * Each column scrolls on its own so the hours list can be moved without
- * dragging the minutes along with it.
- */
-export const TimeColumn = styled.div`
-  display: flex;
-  flex-direction: column;
-  flex-shrink: 0;
-  height: 100%;
-  overflow-y: auto;
-  scrollbar-width: none;
-  &::-webkit-scrollbar {
-    display: none;
-  }
-`;
-
-export const TimeCell = styled.div<{ isSelected: boolean }>`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 56px;
-  height: 40px;
-  border-radius: 6px;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 18px;
-  cursor: pointer;
-  user-select: none;
-  color: ${({ theme, isSelected }) =>
-    isSelected ? theme.colors.white : theme.colors.greyDarker};
-  background: ${({ theme, isSelected }) =>
-    isSelected ? theme.palette.primary.main : 'none'};
-  &:hover {
-    background: ${({ theme, isSelected }) =>
-      isSelected ? theme.palette.primary.main : theme.palette.secondary.light};
-  }
-`;
-
 export const DaysViewCell = styled(Wrapper)<{
   isCalendarDateNow: boolean;
   isCalendarDateSelected: boolean;

@@ -46,13 +46,16 @@ const InputInner = (
   }: InputProps,
   inputRef?: React.ForwardedRef<HTMLInputElement | null>,
 ) => {
+  // A controlled input (TimePicker, NumberField) owns its value on purpose;
+  // only an input with neither register nor value is worth a nudge.
+  const isControlled = inputProps.value !== undefined;
   useEffect(() => {
-    if (!register) {
+    if (!register && !isControlled) {
       console.warn(
         'Input component should be used with React Hook Form register for validation support',
       );
     }
-  }, [register]);
+  }, [register, isControlled]);
 
   const [countChar, setCountChar] = React.useState(0);
   const showStatusIconByProps = !disabled && !endElement && showStatusIcon;

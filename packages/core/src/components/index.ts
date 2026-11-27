@@ -307,3 +307,5 @@ export * from './Skeleton';
 export type * from './Skeleton/types';
 export * from './Divider';
 export type * from './Divider/types';
+export * from './TimePicker';
+export type * from './TimePicker/types';

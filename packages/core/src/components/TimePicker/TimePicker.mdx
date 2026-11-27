@@ -1,0 +1,87 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as TimePickerStories from './TimePicker.stories';
+import { DOCUMENTED_TIME_PICKER_PROPS } from './TimePicker.stories';
+
+<Meta of={TimePickerStories} />
+
+# TimePicker
+
+A time field: type the digits or pick from scrollable hour / minute / second columns. The value is always a 24-hour `HH:mm[:ss]` string, so it needs no time zone and goes straight to an API.
+
+```tsx
+import { TimePicker } from '@ssa-ui-kit/core';
+
+const [time, setTime] = useState<string | undefined>('09:30');
+
+<TimePicker name="start" label="Start" value={time} onChange={setTime} />
+<TimePicker name="alarm" format="HMS" hourCycle={12} />
+<TimePicker name="slot" minuteStep={15} minTime="09:00" maxTime="18:00" />
+```
+
+<Canvas of={TimePickerStories.Default} />
+<Controls of={TimePickerStories.Default} include={DOCUMENTED_TIME_PICKER_PROPS} />
+
+## Formats and sizes
+
+- `format`: `H` (hours), `HM` (default) or `HMS`. Sets the typed digits, the dropdown columns and the emitted value: `H` emits `HH:00`, `HM` emits `HH:mm`, `HMS` emits `HH:mm:ss`.
+- `hourCycle`: `24` (default) or `12`. The 12-hour clock lists hours as `12, 01 … 11` and adds an AM/PM column. **AM/PM is picked in the dropdown, not typed.** Typed digits keep the half of the day the field last had (AM when empty).
+- The placeholder follows both: `hh`, `hh:mm`, `hh:mm:ss`, `hh:mm AM`, … Pass `placeholder` to override it.
+- `size`: field height only. `large` 44px (default), `medium` 40px, `small` 36px.
+
+<Canvas of={TimePickerStories.FormatsAndSizes} />
+
+## Icons
+
+- `icon`: any node at the end of the field, a 16px clock by default. Clicking it toggles the dropdown.
+- `showIcon={false}` hides it. Clicking the input still opens the dropdown.
+
+<Canvas of={TimePickerStories.Icons} />
+
+## Steps and range
+
+- `minuteStep` / `secondStep`: gap between the listed minutes / seconds (default `1`). Typing still accepts any value. A value between steps (`10:07` with step 15) highlights the step below it (`00`) and is **not** rewritten.
+- `minTime` / `maxTime`: inclusive bounds as `HH:mm[:ss]`. Options entirely outside them are disabled, and a pick that would leave the range is moved to the nearest bound.
+- Bounds snap to the `format`'s precision: `minTime` rounds up and `maxTime` down. With `format="H"`, `minTime="09:15"` makes 10:00 the earliest hour, since `09:00` would be below the minimum.
+- A typed time outside the range, like a half-typed one, is not emitted and is dropped on blur.
+
+<Canvas of={TimePickerStories.StepsAndRange} />
+
+## States
+
+- `status`: `basic` (default), `error` or `success`. Colours the border and `helperText`.
+- `disabled` blocks typing and the dropdown.
+- `required` adds the red `*` to the label and sets `aria-required`.
+
+<Canvas of={TimePickerStories.States} />
+
+## Example with content
+
+- **Controlled**: pass `value` and `onChange`. `undefined` is a valid controlled value and means "empty", so a reset clears the field.
+- **In a form**: TimePicker is not bound to react-hook-form. Wire it through `Controller` and map `fieldState.error` to `status` and `helperText`.
+
+```tsx
+<Controller
+  name="from"
+  control={control}
+  rules={{ required: 'Pick a start time' }}
+  render={({ field, fieldState }) => (
+    <TimePicker
+      {...field}
+      value={field.value || undefined}
+      label="From"
+      status={fieldState.error ? 'error' : 'basic'}
+      helperText={fieldState.error?.message}
+    />
+  )}
+/>
+```
+
+<Canvas of={TimePickerStories.ExamplesWithContent} />
+
+## Accessibility
+
+- The input is a `combobox` with `aria-expanded` and `aria-haspopup="listbox"`. Its label is linked by `htmlFor`/`id`.
+- **ArrowDown** in the input opens the dropdown and moves focus to the hours column. **Escape** or **Enter** closes it and returns focus to the input.
+- Each column is a `listbox` (`Hours`, `Minutes`, `Seconds`, `AM/PM`). **ArrowUp/ArrowDown/Home/End** change its value. **Tab** moves to the next column and, after the last one, back to the input.
+- Options carry `aria-selected` and, outside the range, `aria-disabled`. Hour and minute options are named `"09 hours"`, `"30 minutes"`.
+- The icon button is labelled "Open time picker" / "Close time picker". A custom `icon` keeps that label.
