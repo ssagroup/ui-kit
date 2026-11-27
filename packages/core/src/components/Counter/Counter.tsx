@@ -9,7 +9,7 @@ import {
   makeColorOverride,
 } from './styles';
 
-const MAX_COUNT = 99;
+const DEFAULT_MAX = 99;
 
 /**
  * Counter - Compact numeric indicator for displaying counts or notification badges.
@@ -29,7 +29,8 @@ const MAX_COUNT = 99;
  * (size → variant → color → css). Useful for margins, positioning, or shape tweaks.
  *
  * ### Overflow
- * Values above 99 are automatically clamped to `"99+"`.
+ * Values above `max` (default 99) render as `"{max}+"`. Pass a higher `max`
+ * for totals, or `Infinity` to always show the exact number.
  *
  * @example
  * ```tsx
@@ -42,6 +43,13 @@ const MAX_COUNT = 99;
  * // Overflow label
  * <Counter count={120} variant={CounterVariants.error} size="large" />
  * // renders "99+"
+ * ```
+ *
+ * @example
+ * ```tsx
+ * // Totals: a higher cap, or the exact number
+ * <Counter count={1200} max={999} /> // renders "999+"
+ * <Counter count={738} max={Infinity} /> // renders "738"
  * ```
  *
  * @example
@@ -72,6 +80,7 @@ export const Counter = forwardRef<HTMLDivElement, CounterProps>(
   function Counter(
     {
       count,
+      max = DEFAULT_MAX,
       variant = CounterVariants.primary,
       size = 'medium',
       color,
@@ -82,7 +91,7 @@ export const Counter = forwardRef<HTMLDivElement, CounterProps>(
   ) {
     const theme = useTheme();
     const isEmpty = count === undefined;
-    const label = !isEmpty && count > MAX_COUNT ? `${MAX_COUNT}+` : count;
+    const label = !isEmpty && count > max ? `${max}+` : count;
 
     const appliedVariantStyle = variantStyles[variant](theme);
     const appliedSizeStyle = sizeStyles[!isEmpty ? size : 'dot'];

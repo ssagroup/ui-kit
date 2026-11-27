@@ -19,6 +19,9 @@ const meta: Meta<typeof Counter> = {
     count: {
       control: { type: 'number' },
     },
+    max: {
+      control: { type: 'number' },
+    },
     color: {
       control: { type: 'text' },
     },
@@ -134,6 +137,43 @@ AllVariants.argTypes = {
   variant: { control: false },
   size: { control: false },
   count: { control: false },
+  color: { control: false },
+};
+
+// ─── Max ──────────────────────────────────────────────────────────────────────
+
+const MAX_CASES = [
+  { label: 'default', max: undefined },
+  { label: 'max 999', max: 999 },
+  { label: 'Infinity', max: Infinity },
+] as const;
+
+export const Max = () => (
+  <Grid>
+    {MAX_CASES.map(({ label, max }) => (
+      <Row key={label}>
+        <Label>{label}</Label>
+        {[99, 738, 1200, 25000].map((count) => (
+          <Counter key={count} count={count} max={max} />
+        ))}
+      </Row>
+    ))}
+  </Grid>
+);
+
+Max.parameters = {
+  docs: {
+    description: {
+      story:
+        'Counts 99, 738, 1200 and 25000 with the default cap (`"99+"`), `max={999}` (`"999+"`) and `max={Infinity}` (the exact number). The badge widens to fit.',
+    },
+  },
+};
+Max.argTypes = {
+  variant: { control: false },
+  size: { control: false },
+  count: { control: false },
+  max: { control: false },
   color: { control: false },
 };
 

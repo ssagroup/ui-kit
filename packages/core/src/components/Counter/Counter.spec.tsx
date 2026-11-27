@@ -47,6 +47,24 @@ describe('Counter', () => {
 
       expect(screen.getByText('99+')).toBeInTheDocument();
     });
+
+    it('renders the exact number with max={Infinity}', () => {
+      render(<Counter count={738} max={Infinity} />);
+
+      expect(screen.getByText('738')).toBeInTheDocument();
+    });
+
+    it('clamps to a custom max', () => {
+      render(<Counter count={1200} max={999} />);
+
+      expect(screen.getByText('999+')).toBeInTheDocument();
+    });
+
+    it('renders exact value at a custom max', () => {
+      render(<Counter count={999} max={999} />);
+
+      expect(screen.getByText('999')).toBeInTheDocument();
+    });
   });
 
   describe('Sizes', () => {

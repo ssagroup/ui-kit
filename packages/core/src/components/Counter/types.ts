@@ -22,10 +22,15 @@ export type CounterSizes = MainSizes & { dot: SerializedStyles };
 
 export type CounterProps = {
   /**
-   * The numeric value to display. Values above 99 are clamped to `"99+"`.
-   * When omitted, the counter renders as a dot with no label.
+   * The numeric value to display. Values above `max` are clamped to
+   * `"{max}+"`. When omitted, the counter renders as a dot with no label.
    */
   count?: number;
+  /**
+   * Values above `max` render as `"{max}+"`. `Infinity` shows the exact number.
+   * @default 99
+   */
+  max?: number;
   /**
    * Visual style variant. Drives the background color from `theme.palette`.
    * @default CounterVariants.primary
