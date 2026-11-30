@@ -184,8 +184,8 @@ export const squareButton = (theme: Theme) => css`
   }
 `;
 
-export const fullOverlay = (theme: Theme) => css`
-  z-index: 1000;
+export const fullOverlay = (zIndex: number) => (theme: Theme) => css`
+  z-index: ${zIndex};
   display: flex;
   align-items: center;
   justify-content: center;

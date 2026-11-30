@@ -233,8 +233,12 @@ export const navItem = (
   ${focusRing(theme)};
 `;
 
-export const menu = (theme: Theme, palette: HeaderPalette) => css`
-  z-index: 1000;
+export const menu = (
+  theme: Theme,
+  palette: HeaderPalette,
+  zIndex: number,
+) => css`
+  z-index: ${zIndex};
   display: flex;
   flex-direction: column;
   width: ${MENU_WIDTH}px;

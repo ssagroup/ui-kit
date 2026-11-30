@@ -1,4 +1,3 @@
-import { Fragment } from 'react';
 import { createPortal } from 'react-dom';
 import {
   useFullscreenMode,
@@ -6,17 +5,16 @@ import {
 } from '@components/FullscreenModeContext';
 import { PieChartProps } from './types';
 import { PieChartInternal } from './PieChartInternal';
-import { ChartBackground } from '../common';
+import { FullscreenChartLayer } from '../common/FullscreenChartLayer';
 
 export const PieChartComponent = (props: PieChartProps) => {
   const fullscreenModeProps = useFullscreenMode();
 
   if (fullscreenModeProps.isFullscreenMode) {
     return createPortal(
-      <Fragment>
-        <ChartBackground />
+      <FullscreenChartLayer>
         <PieChartInternal {...props} {...fullscreenModeProps} />
-      </Fragment>,
+      </FullscreenChartLayer>,
       props.container || document.body,
     );
   }

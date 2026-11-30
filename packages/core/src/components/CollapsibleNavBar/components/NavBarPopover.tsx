@@ -11,6 +11,7 @@ import {
   usePopoverContext,
 } from '@components/Popover';
 import { useCollapsibleNavBarContext } from '../CollapsibleNavBarContext';
+import { useZIndex } from '@styles/useZIndex';
 
 const SubMenuContent = ({
   title,
@@ -20,6 +21,7 @@ const SubMenuContent = ({
   content?: React.ReactElement;
 }) => {
   const theme = useTheme();
+  const zIndex = useZIndex('popover', 20);
   const { theme: navBarTheme } = useCollapsibleNavBarContext();
   const { placement } = usePopoverContext();
   // When flip switches alignment to "-end" there's no room below the trigger,
@@ -35,7 +37,7 @@ const SubMenuContent = ({
         [theme.mediaQueries.md]: {
           display: 'block',
         },
-        zIndex: 20,
+        zIndex,
       }}
       isFocusManagerDisabled={true}>
       <div

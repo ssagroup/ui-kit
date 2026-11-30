@@ -1,3 +1,5 @@
+import type { ZIndexScale } from '../styles/zIndex';
+
 export type RGBString = `rgb${string}`;
 
 type MakeColors<T extends Array<string>> = {
@@ -232,6 +234,12 @@ export interface Theme {
     lg: MediaQueryString;
     xlg: MediaQueryString;
   };
+  /**
+   * Page-level stacking order for fixed and portalled layers (modal, drawer,
+   * popover, tooltip, ...). Set any subset to slot the kit between an app's
+   * own layers; unset tiers fall back to the kit defaults (`Z_INDEX`).
+   */
+  zIndex?: ZIndexScale;
 }
 
 export interface CommonProps {

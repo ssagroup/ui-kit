@@ -42,6 +42,17 @@ export const featureFlagRegistry = {
     default: false,
     issue: '#704',
   },
+  zIndexScaleV2: {
+    description:
+      'Fixed and portalled layers read one shared z-index scale (theme.zIndex), ' +
+      'so pickers, menus and tooltips opened inside a Modal or Drawer paint ' +
+      'above it. Popovers gain a z-index (1400), portalled Drawers 1200, ' +
+      'ModalDialog 1000 -> 1300; NavBar, Tooltip and notifications drop from ' +
+      '9999 to 100 / 1600 / 1500.',
+    introducedIn: '3.29.0',
+    defaultIn: '4.0.0',
+    default: false,
+  },
 } as const satisfies FeatureFlagRegistry;
 
 /** Names of the kit's opt-in flags. */

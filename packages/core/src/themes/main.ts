@@ -1,4 +1,5 @@
 import { Theme } from '@emotion/react';
+import { Z_INDEX } from '../styles/zIndex';
 
 const main: Theme = {
   colors: {
@@ -187,6 +188,7 @@ const main: Theme = {
     lg: '@media screen and (min-width: 1440px)',
     xlg: '@media screen and (min-width: 1920px)',
   },
+  zIndex: { ...Z_INDEX },
 };
 
 export default main;

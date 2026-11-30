@@ -1,11 +1,10 @@
-import { Fragment } from 'react';
 import { createPortal } from 'react-dom';
 import { useFullscreenMode } from '@components/FullscreenModeContext';
 import { BarLineComplexInternalProps } from './types';
 import { useChartInfo } from './useChartInfo';
 import { useBarLineComplexChartContext } from './BarLIneComplexChart.context';
 import { BarLineComplexChartView } from './BarLineComplexChartView';
-import { ChartBackground } from '../common';
+import { FullscreenChartLayer } from '../common/FullscreenChartLayer';
 
 export const BarLineComplexChartInternal = ({
   width = '670px',
@@ -45,8 +44,7 @@ export const BarLineComplexChartInternal = ({
 
   if (isFullscreenMode) {
     return createPortal(
-      <Fragment>
-        <ChartBackground />
+      <FullscreenChartLayer>
         <BarLineComplexChartView
           isFullscreenMode={isFullscreenMode}
           width={width}
@@ -57,7 +55,7 @@ export const BarLineComplexChartInternal = ({
           extraModeBarButtons={extraModeBarButtons}
           {...rest}
         />
-      </Fragment>,
+      </FullscreenChartLayer>,
       container,
     );
   }

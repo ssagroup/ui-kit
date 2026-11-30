@@ -88,9 +88,12 @@ const positionMap: Record<NotificationPositions, SerializedStyles> = {
   `,
 };
 
-export const containerStyles = (position: NotificationPositions) => css`
+export const containerStyles = (
+  position: NotificationPositions,
+  zIndex: number,
+) => css`
   position: fixed;
-  z-index: 9999;
+  z-index: ${zIndex};
   display: flex;
   flex-direction: column;
   gap: 8px;

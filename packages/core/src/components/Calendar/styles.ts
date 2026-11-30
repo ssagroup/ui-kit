@@ -957,14 +957,15 @@ export const nowPointer = (theme: Theme) =>
 
 // ─── Event details ──────────────────────────────────────────────────────────
 
-export const detailsLayer = css({
-  zIndex: 1000,
-  outline: 'none',
-});
-
-export const detailsOverlay = (theme: Theme) =>
+export const detailsLayer = (zIndex: number) =>
   css({
-    zIndex: 1000,
+    zIndex,
+    outline: 'none',
+  });
+
+export const detailsOverlay = (theme: Theme, zIndex: number) =>
+  css({
+    zIndex,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',

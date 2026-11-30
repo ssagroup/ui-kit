@@ -122,6 +122,7 @@ export const resolveColors = (
 };
 
 export const container = (
+  zIndex: number,
   position: FloatingActionButtonPosition,
   x: number,
   y: number,
@@ -131,7 +132,7 @@ export const container = (
     position: fixed;
     ${vertical}: ${y}px;
     ${horizontal}: ${x}px;
-    z-index: 1000;
+    z-index: ${zIndex};
     display: flex;
 
     /* The trigger comes first in the DOM (focus order), the menu grows away from the corner. */

@@ -11,6 +11,7 @@ import { TooltipContentProps, TooltipSize } from '@components/Tooltip/types';
 import { useTooltipContext } from '@components/Tooltip/useTooltipContext';
 import { mapSizes } from '@components/Tooltip/utils';
 import * as styles from '@components/Tooltip/styles';
+import { useZIndex } from '@styles/useZIndex';
 
 /**
  * TooltipContent - Content container for tooltip display
@@ -75,6 +76,7 @@ const TooltipContent = forwardRef<HTMLDivElement, TooltipContentProps>(
     refProp,
   ) {
     const tooltipCtx = useTooltipContext();
+    const tooltipZIndex = useZIndex('tooltip', 9999);
     const ref = useMergeRefs([tooltipCtx?.refs.setFloating, refProp]);
     const hoverOnly = tooltipCtx?.enableClick === false;
 
@@ -91,6 +93,7 @@ const TooltipContent = forwardRef<HTMLDivElement, TooltipContentProps>(
             initialFocus={hoverOnly ? -1 : undefined}
             returnFocus={!hoverOnly}>
             <TooltipContentBase
+              $zIndex={tooltipZIndex}
               tooltipColor={tooltipCtx.color}
               hasBorder={tooltipCtx.hasBorder}
               hasShadow={tooltipCtx.hasShadow}

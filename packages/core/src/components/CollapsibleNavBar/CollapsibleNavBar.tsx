@@ -19,6 +19,7 @@ import { CollapsibleNavBarProvider } from './CollapsibleNavBarContext';
 import { toTreeItems } from './navItems';
 import { CollapsibleNavBarExtendedProps } from './types';
 import { SCREEN_SIZES } from '../../consts';
+import { useZIndex } from '@styles/useZIndex';
 
 /**
  * CollapsibleNavBar — the app sidebar: a logo, a menu, and three layouts.
@@ -91,6 +92,11 @@ export const CollapsibleNavBar = (props: CollapsibleNavBarExtendedProps) => {
     onChange: controlled ? onChange : undefined,
   });
   const isChecked = Boolean(rawChecked);
+  // Inherited from NavBarBase: 9999 without zIndexScaleV2. With it, the
+  // closed bar is page chrome (sticky); opened below md it fills the screen,
+  // so it takes the drawer tier to cover the FAB and page content. From md up
+  // CollapsibleNavBarBase pins z-index 0, so the tier only matters on mobile.
+  const zIndex = useZIndex(isChecked ? 'drawer' : 'sticky', 9999);
   const isMobile = width < SCREEN_SIZES['900'].width;
 
   const treeItems = useMemo(() => toTreeItems(items), [items]);
@@ -131,6 +137,7 @@ export const CollapsibleNavBar = (props: CollapsibleNavBarExtendedProps) => {
       showIconTooltip={showIconTooltip}
       exactMatch={exactMatch}>
       <CollapsibleNavBarBase
+        $zIndex={zIndex}
         className={className + (isChecked ? ' opened' : '')}
         data-theme={theme}>
         <input

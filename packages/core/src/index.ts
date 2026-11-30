@@ -17,6 +17,8 @@ export type {
   FloatingSurfaceColor,
   FloatingSurfaceSize,
 } from './styles/floatingSurface';
+export { Z_INDEX, getZIndex } from './styles/zIndex';
+export type { ZIndexLayer, ZIndexScale } from './styles/zIndex';
 export * as styleUtils from './styles/safari-focus-outline';
 export * from './components';
 export * from './contexts';

@@ -334,6 +334,7 @@ describe('Tooltip', () => {
       // The FloatingPortal appends to <body> with z-index auto, so without an
       // explicit z-index anything positioned above 0 paints over the tooltip --
       // a Dropdown's options list (2) or a ModalDialog (1000) would hide it.
+      // Without zIndexScaleV2 that is the old top tier.
       expect(getByText(tooltipText)).toHaveStyleRule('z-index', '9999');
     });
 

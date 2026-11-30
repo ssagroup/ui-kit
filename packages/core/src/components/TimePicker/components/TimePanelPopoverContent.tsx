@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useTheme } from '@emotion/react';
 import { PopoverContent } from '@components/Popover';
+import { useZIndex } from '@styles/useZIndex';
 
 /**
  * The dropdown surface round a `TimePanel`. Focus stays in the input so
@@ -18,6 +19,7 @@ export const TimePanelPopoverContent = ({
   children: ReactNode;
 }) => {
   const theme = useTheme();
+  const zIndex = useZIndex('popover', 100);
   return (
     <PopoverContent
       isFocusManagerDisabled
@@ -26,7 +28,7 @@ export const TimePanelPopoverContent = ({
         background: theme.colors.white,
         boxShadow: `-4px 4px 14px 0px ${theme.colors.greyDarker14}`,
         borderRadius: 16,
-        zIndex: 100,
+        zIndex,
       }}>
       <div data-time-panel="">{children}</div>
     </PopoverContent>

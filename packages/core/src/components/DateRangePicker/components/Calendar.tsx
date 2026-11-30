@@ -5,9 +5,11 @@ import * as C from '../..';
 import { CalendarType } from '../types';
 import { useDateRangePickerContext } from '../useDateRangePickerContext';
 import { PRESENT_VALUE } from '../DateRangePickerFormBridge';
+import { useZIndex } from '@styles/useZIndex';
 
 export const DatePickerCalendar = () => {
   const theme = useTheme();
+  const zIndex = useZIndex('popover', 100);
   const components: Record<CalendarType, () => React.ReactNode> = {
     days: DPC.DaysView,
     months: DPC.MonthsView,
@@ -82,7 +84,7 @@ export const DatePickerCalendar = () => {
         flexDirection: 'row',
         alignItems: 'flex-start',
         margin: '14px 0 0 -14px',
-        zIndex: 100,
+        zIndex,
       }}>
       {hasPresets && <DPC.Presets />}
       <div

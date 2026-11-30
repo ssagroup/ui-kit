@@ -21,6 +21,7 @@ import {
   FloatingActionButtonSize,
 } from './types';
 import * as S from './styles';
+import { useZIndex } from '@styles/useZIndex';
 
 const renderIcon = (
   icon: FloatingActionButtonIcon,
@@ -119,6 +120,7 @@ export const FloatingActionButton = forwardRef<
     'aria-describedby': ariaDescribedBy,
   } = props;
   const theme = useTheme();
+  const zIndex = useZIndex('fab', 1000);
   const menuId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -223,7 +225,10 @@ export const FloatingActionButton = forwardRef<
   const itemColors = S.resolveColors(theme, 'secondary');
 
   return (
-    <div ref={rootRef} className={className} css={S.container(position, x, y)}>
+    <div
+      ref={rootRef}
+      className={className}
+      css={S.container(zIndex, position, x, y)}>
       <button
         ref={mergedRef}
         type="button"

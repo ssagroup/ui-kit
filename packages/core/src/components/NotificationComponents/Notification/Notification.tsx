@@ -15,6 +15,7 @@ import {
   NotificationProps,
   NotificationVariants,
 } from './types';
+import { useZIndex } from '@styles/useZIndex';
 
 /**
  * Notification — portal-based notification container driven by the Observer pattern.
@@ -72,6 +73,7 @@ const generateNotificationId = () =>
   `notification-${Date.now()}-${++notificationIdCounter}`;
 
 const Notification: FC<NotificationProps> = (props) => {
+  const zIndex = useZIndex('toast', 9999);
   const {
     position = NotificationPositions.rightBottom,
     size = NotificationSizes.small,
@@ -142,7 +144,7 @@ const Notification: FC<NotificationProps> = (props) => {
     document.body;
 
   return createPortal(
-    <div css={containerStyles(position)}>
+    <div css={containerStyles(position, zIndex)}>
       {notifications.map((notification) => (
         <NotificationItem
           key={notification.id}

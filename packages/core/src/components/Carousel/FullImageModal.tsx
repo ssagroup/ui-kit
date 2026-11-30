@@ -12,6 +12,7 @@ import { useTheme } from '@emotion/react';
 import Icon from '@components/Icon';
 
 import * as S from './styles';
+import { useZIndex } from '@styles/useZIndex';
 
 type FullImageModalProps = {
   src: string;
@@ -26,6 +27,7 @@ type FullImageModalProps = {
  */
 export const FullImageModal = ({ src, alt, onClose }: FullImageModalProps) => {
   const theme = useTheme();
+  const zIndex = useZIndex('modal', 1000);
   const { refs, context } = useFloating({
     open: true,
     onOpenChange: (open) => {
@@ -38,7 +40,7 @@ export const FullImageModal = ({ src, alt, onClose }: FullImageModalProps) => {
 
   return (
     <FloatingPortal>
-      <FloatingOverlay lockScroll css={S.fullOverlay}>
+      <FloatingOverlay lockScroll css={S.fullOverlay(zIndex)}>
         <FloatingFocusManager context={context} modal>
           <div
             ref={refs.setFloating}

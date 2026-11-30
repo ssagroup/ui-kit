@@ -2,11 +2,13 @@ import { css, Theme, useTheme } from '@emotion/react';
 
 import { resolveOpenState } from '@utils/deprecation';
 import { ModalDialogProps } from './types';
+import { useZIndex } from '@styles/useZIndex';
 
 const modalDialogWrapper = (
   theme: Theme,
   open: ModalDialogProps['open'],
   noBackground: ModalDialogProps['noBackground'],
+  zIndex: number,
 ) => css`
   display: ${open ? 'flex' : 'none'};
 
@@ -18,7 +20,7 @@ const modalDialogWrapper = (
 
   background-color: ${noBackground ? 'transparent' : theme.colors.grey20};
 
-  z-index: 1000;
+  z-index: ${zIndex};
 `;
 
 const modalDialogContent = (
@@ -75,6 +77,7 @@ const ModalDialog = ({
   ...props
 }: ModalDialogProps) => {
   const theme = useTheme();
+  const zIndex = useZIndex('modal', 1000);
   const { open: isDialogOpen } = resolveOpenState(
     'ModalDialog',
     { open, isOpen },
@@ -86,7 +89,7 @@ const ModalDialog = ({
     // `tabIndex={-1}` without a handler or an accessible name, which made it
     // answer to `getByRole('button')` — and compute its name from whatever the
     // dialog happened to contain — for no behaviour at all.
-    <div css={modalDialogWrapper(theme, isDialogOpen, noBackground)}>
+    <div css={modalDialogWrapper(theme, isDialogOpen, noBackground, zIndex)}>
       <div
         aria-modal="true"
         // `aria-label`, not `aria-labelledby`: the prop is a label string, and

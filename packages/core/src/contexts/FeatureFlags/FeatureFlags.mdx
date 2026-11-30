@@ -71,6 +71,7 @@ acknowledge it and silence the warning. Passing a flag the kit no longer knows
 | ----------------- | ------ | ---------- | ----- |
 | `fieldGeometryV2` | 3.28.0 | 4.0.0      | #703  |
 | `buttonV2`        | 3.28.0 | 4.0.0      | #704  |
+| `zIndexScaleV2`   | 3.29.0 | 4.0.0      |       |
 
 ### fieldGeometryV2
 
@@ -138,3 +139,33 @@ are not behind the flag; they are additive.
 Every flag gets a toolbar toggle in Storybook (flag icon) automatically, with
 `default`, `on` and `off` options. `on` and `off` override the story's own
 `parameters.featureFlags`; `default` hands control back to the story.
+
+### zIndexScaleV2
+
+Fixed and portalled layers read one shared z-index scale, so pickers, menus
+and tooltips opened inside a Modal or a portalled Drawer paint above it. With
+the flag on:
+
+| Layer                                                                                                                                                               | Off                                | On   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | ---- |
+| NavBar, CollapsibleNavBar below `md` (closed)                                                                                                                       | 9999                               | 100  |
+| CollapsibleNavBar menu opened below `md`                                                                                                                            | 9999                               | 1200 |
+| FloatingActionButton                                                                                                                                                | 1000                               | 1050 |
+| Drawer through `Drawer.Portal`                                                                                                                                      | none                               | 1200 |
+| ModalDialog, Carousel full image, Calendar details modal                                                                                                            | 1000                               | 1300 |
+| Fullscreen PieChart / BarLineComplexChart                                                                                                                           | 1–2                                | 1300 |
+| `PopoverContent` (TimePicker, DurationField, DatePicker, DateRangePicker, Typeahead, FiltersMultiSelect, ColorPicker, menus), Header menu, Calendar details popover | none / 10–1100                     | 1400 |
+| Notification, Alert, Toast                                                                                                                                          | 9999                               | 1500 |
+| Tooltip (and chart tooltips)                                                                                                                                        | 9999 (100 for BarLineComplexChart) | 1600 |
+
+Override any tier through `theme.zIndex` (for example
+`{ ...mainTheme, zIndex: { modal: 2000 } }`); unset tiers keep the defaults.
+`getZIndex(theme, tier)` and `Z_INDEX` are exported for your own layers.
+
+What to check in your app when you turn it on:
+
+- Your own fixed or portalled elements with a z-index between 100 and 9999
+  that sat above or below the NavBar, a modal or a tooltip. Read their value
+  with `getZIndex` or slot the kit with `theme.zIndex`.
+- Workarounds that raised a kit popover over a modal (`css={{ zIndex }}`,
+  `!important`). They can go.

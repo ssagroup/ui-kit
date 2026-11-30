@@ -23,6 +23,19 @@ describe('Popover', () => {
     expect(queryByText('Close')).not.toBeInTheDocument();
   });
 
+  it('adds no z-index of its own without zIndexScaleV2', () => {
+    const { getByText } = render(
+      <Popover open>
+        <PopoverTrigger>Open</PopoverTrigger>
+        <PopoverContent>Content</PopoverContent>
+      </Popover>,
+    );
+    expect(getByText('Content')).not.toHaveStyleRule(
+      'z-index',
+      expect.anything(),
+    );
+  });
+
   it('forwards ref correctly when using asChild with forwardRef component', () => {
     const inputRef = React.createRef<HTMLInputElement>();
 

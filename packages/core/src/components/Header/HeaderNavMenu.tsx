@@ -25,6 +25,7 @@ import Icon from '@components/Icon';
 import { HeaderNavItem } from './types';
 import { hasSubmenu, isItemActive, renderItemIcon } from './helpers';
 import * as S from './styles';
+import { useZIndex } from '@styles/useZIndex';
 
 interface NavEntryProps {
   item: HeaderNavItem;
@@ -90,6 +91,7 @@ const NavGroup = ({
   onNavigate,
 }: NavEntryProps) => {
   const theme = useTheme();
+  const menuZIndex = useZIndex('popover', 1000);
   const menuId = useId();
   const [open, setOpen] = useState(false);
   const nodeId = useFloatingNodeId();
@@ -160,7 +162,7 @@ const NavGroup = ({
               id={menuId}
               ref={refs.setFloating}
               style={floatingStyles}
-              css={S.menu(theme, palette)}
+              css={S.menu(theme, palette, menuZIndex)}
               {...getFloatingProps()}>
               {children.map((child) => (
                 <li key={child.id}>

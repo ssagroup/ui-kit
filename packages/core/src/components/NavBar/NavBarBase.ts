@@ -1,10 +1,11 @@
 import styled from '@emotion/styled';
 
-const NavBarBase = styled.nav`
+/** `$zIndex` is resolved by the owner from `zIndexScaleV2`; 9999 when unset. */
+const NavBarBase = styled.nav<{ $zIndex?: number }>`
   align-items: center;
   justify-content: center;
 
-  z-index: 9999;
+  z-index: ${({ $zIndex }) => $zIndex ?? 9999};
 
   color: ${({ theme }) => theme.colors.greyLighter};
 

@@ -191,6 +191,15 @@ describe('DurationField', () => {
   });
 
   describe('with showDropdown', () => {
+    it('keeps the dropdown at z-index 100 without zIndexScaleV2', async () => {
+      const { user, input, getByTestId } = setup({ showDropdown: true });
+      await user.click(input);
+      const surface = getByTestId('durationfield-panel').closest(
+        '[data-time-panel]',
+      )?.parentElement;
+      expect(surface).toHaveStyleRule('z-index', '100');
+    });
+
     it('renders hour columns from min to max and minute steps', async () => {
       const { user, input, getByTestId } = setup({
         showDropdown: true,

@@ -8,6 +8,7 @@ import { TooltipContentProps } from '@components/Tooltip/types';
 import Wrapper from '@components/Wrapper';
 import Checkbox from '@components/Checkbox';
 import { useFullscreenMode } from '@components/FullscreenModeContext';
+import { useFeatureFlag } from '@contexts/FeatureFlags';
 
 export const BarLineComplexChartTooltip = forwardRef<
   HTMLDivElement,
@@ -27,6 +28,7 @@ export const BarLineComplexChartTooltip = forwardRef<
   } = useBarLineComplexChartContext();
   const { register } = useForm<FieldValues>();
   const theme = useTheme();
+  const scaleV2 = useFeatureFlag('zIndexScaleV2');
   const { isFullscreenMode } = useFullscreenMode();
   const handleChange =
     (itemType: string, itemName: string) => (isChecked: boolean) => {
@@ -51,7 +53,8 @@ export const BarLineComplexChartTooltip = forwardRef<
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'flex-start',
-        zIndex: 100,
+        // Flag off it was pinned at 100; flag on it keeps the tooltip tier.
+        zIndex: scaleV2 ? undefined : 100,
       }}>
       {data.map((item) => {
         const color = path(['marker', 'color'])(item) as string | undefined;

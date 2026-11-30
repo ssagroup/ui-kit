@@ -9,6 +9,7 @@ import { ColorPickerProvider } from './ColorPickerContext';
 import { ColorPickerTrigger } from './components/ColorPickerTrigger';
 import { COLORS_PALETTE } from './constants';
 import '@rc-component/color-picker/assets/index.css';
+import { useZIndex } from '@styles/useZIndex';
 
 export const ColorPicker = ({
   value,
@@ -20,6 +21,7 @@ export const ColorPicker = ({
   ...rest
 }: ColorPickerProps) => {
   const theme = useTheme();
+  const popoverZIndex = useZIndex('popover', 10);
   const providedColor = resolveDeprecatedProp({
     component: 'ColorPicker',
     prop: 'value',
@@ -69,7 +71,7 @@ export const ColorPicker = ({
               padding: 16,
               borderRadius: 8,
               backgroundColor: theme.colors.white,
-              zIndex: 10,
+              zIndex: popoverZIndex,
               boxShadow:
                 '0px 3px 6px -4px rgba(0, 0, 0, 0.12), 0px 6px 16px 0px rgba(0, 0, 0, 0.08), 0px 9px 28px 8px rgba(0, 0, 0, 0.05)',
             }}

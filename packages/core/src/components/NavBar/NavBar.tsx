@@ -11,6 +11,7 @@ import NavBarLink from './NavBarLink';
 import NavToggle from './NavToggle';
 
 import { NavBarProps } from './types';
+import { useZIndex } from '@styles/useZIndex';
 
 /**
  * UI Component that shows the navigation bar
@@ -18,9 +19,10 @@ import { NavBarProps } from './types';
 export const NavBar = ({ items }: NavBarProps) => {
   const toggleId = useId();
   const theme = useTheme();
+  const zIndex = useZIndex('sticky', 9999);
 
   return (
-    <NavBarBase>
+    <NavBarBase $zIndex={zIndex}>
       <input type="checkbox" id={toggleId} />
 
       <NavToggle htmlFor={toggleId} />

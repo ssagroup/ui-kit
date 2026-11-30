@@ -17,6 +17,32 @@ The modal uses a **compound API**: `Modal` (state/context root), `ModalOpenButto
 - Use `usePortal` inside constrained parents (for example Drawer) when you want
   full-viewport centering and stacking outside parent overflow/transform rules.
 
+### Stacking (z-index)
+
+With the [`zIndexScaleV2`](?path=/docs/guides-feature-flags--docs) flag on,
+every page-level kit layer reads its z-index from one shared scale, so
+dropdowns, pickers and tooltips opened inside a modal paint above it. Without
+the flag the old per-component values stay (Modal at 1000, most pickers at
+100, so they open behind it):
+
+| Tier      | Default | Used by                                       |
+| --------- | ------- | --------------------------------------------- |
+| `sticky`  | 100     | NavBar                                        |
+| `fab`     | 1050    | FloatingActionButton                          |
+| `drawer`  | 1200    | Drawer rendered through `Drawer.Portal`       |
+| `modal`   | 1300    | Modal, Carousel full image, fullscreen charts |
+| `popover` | 1400    | Popover and every dropdown/picker built on it |
+| `toast`   | 1500    | Notification, Alert, Toast                    |
+| `tooltip` | 1600    | Tooltip                                       |
+
+To slot the kit between your app's own layers, override any subset through
+the theme (flag on only); unset tiers keep their defaults. `getZIndex(theme, tier)` and
+`Z_INDEX` are exported for your own fixed or portalled elements.
+
+```tsx
+<ThemeProvider theme={{ ...mainTheme, zIndex: { modal: 2000, popover: 2100 } }}>
+```
+
 ## Default Usage
 
 The Modal component provides a flexible overlay system for displaying content above the main application interface. It consists of several components that work together to create a complete modal experience with built-in state management and accessibility features:

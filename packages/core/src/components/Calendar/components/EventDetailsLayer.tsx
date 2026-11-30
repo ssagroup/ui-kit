@@ -16,6 +16,7 @@ import { useTheme } from '@emotion/react';
 
 import { DETAILS_DISPLAY_ATTRIBUTE } from '../consts';
 import * as S from '../styles';
+import { useZIndex } from '@styles/useZIndex';
 
 type EventDetailsLayerProps = {
   /** The clicked entry. Only used to place the `popover`. */
@@ -40,6 +41,8 @@ export const EventDetailsLayer = ({
   children,
 }: EventDetailsLayerProps) => {
   const theme = useTheme();
+  const layerZIndex = useZIndex('popover', 1000);
+  const overlayZIndex = useZIndex('modal', 1000);
   const isModal = display === 'modal';
 
   const { refs, floatingStyles, context } = useFloating({
@@ -69,7 +72,7 @@ export const EventDetailsLayer = ({
         ref={refs.setFloating}
         aria-label={label}
         {...{ [DETAILS_DISPLAY_ATTRIBUTE]: display }}
-        css={S.detailsLayer}
+        css={S.detailsLayer(layerZIndex)}
         style={isModal ? undefined : floatingStyles}
         {...getFloatingProps()}>
         {children}
@@ -80,7 +83,9 @@ export const EventDetailsLayer = ({
   return (
     <FloatingPortal>
       {isModal ? (
-        <FloatingOverlay lockScroll css={S.detailsOverlay(theme)}>
+        <FloatingOverlay
+          lockScroll
+          css={S.detailsOverlay(theme, overlayZIndex)}>
           {dialog}
         </FloatingOverlay>
       ) : (

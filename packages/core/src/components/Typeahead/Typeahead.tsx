@@ -15,6 +15,7 @@ import {
   TypeaheadFocusTrap,
 } from './components';
 import { TypeaheadProps } from './types';
+import { useZIndex } from '@styles/useZIndex';
 
 /**
  * Typeahead - Advanced autocomplete search component with dropdown functionality
@@ -228,6 +229,7 @@ export const Typeahead = ({
   onRemoveSelectedClick,
   renderOption,
 }: TypeaheadProps) => {
+  const popoverZIndex = useZIndex('popover', 1100);
   const isTypeaheadDisabled = resolveDisabled(
     'Typeahead',
     disabled,
@@ -330,7 +332,7 @@ export const Typeahead = ({
                 // No shadow here: the list draws its own, with rounded corners.
                 css={{
                   width: hookResult.triggerRef.current?.clientWidth,
-                  zIndex: 1100,
+                  zIndex: popoverZIndex,
                 }}
                 isFocusManagerDisabled>
                 <PopoverDescription css={{ width: '100%' }}>

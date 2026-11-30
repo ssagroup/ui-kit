@@ -11,6 +11,7 @@ import { containerStyles } from './styles';
 import { toastObserver } from './toastObserver';
 import { ToastItem } from './ToastItem';
 import { DynamicToastParams, ToastProps, ToastVariants } from './types';
+import { useZIndex } from '@styles/useZIndex';
 
 /**
  * Toast — portal-based notification container driven by the Observer pattern.
@@ -73,6 +74,7 @@ let toastIdCounter = 0;
 const generateToastId = () => `toast-${Date.now()}-${++toastIdCounter}`;
 
 const Toast: FC<ToastProps> = (props) => {
+  const zIndex = useZIndex('toast', 9999);
   const {
     position = NotificationPositions.rightBottom,
     size = NotificationSizes.small,
@@ -148,7 +150,7 @@ const Toast: FC<ToastProps> = (props) => {
     document.body;
 
   return createPortal(
-    <div css={containerStyles(position)}>
+    <div css={containerStyles(position, zIndex)}>
       {toasts.map((toast) => (
         <ToastItem
           key={toast.id}

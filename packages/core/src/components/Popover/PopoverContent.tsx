@@ -11,6 +11,7 @@ import Wrapper from '@components/Wrapper';
 import { IconButton } from '@components/IconButton';
 import * as surface from '@styles/floatingSurface';
 import { PopoverContentProps } from './types';
+import { useZIndex } from '@styles/useZIndex';
 
 /** Box size of the built-in close button. */
 const CLOSE_BUTTON_SIZE = 24;
@@ -87,6 +88,8 @@ export const PopoverContent = React.forwardRef<
   const { context: floatingContext, ...context } = usePopoverContext();
   const ref = useMergeRefs([context.refs.setFloating, propRef]);
   const theme = useTheme();
+  // Flag off: no z-index, as before the shared scale.
+  const zIndex = useZIndex('popover', undefined);
 
   const keepMounted = mountMode === 'keep-mounted';
   if (!keepMounted && !floatingContext.open) return null;
@@ -128,6 +131,9 @@ export const PopoverContent = React.forwardRef<
             {
               width: 'auto',
               position: 'relative',
+              // Portalled to <body>, so it stacks against the whole page: the
+              // popover tier keeps it above a modal or drawer it opens from.
+              zIndex,
             },
             size && surface.surfaceSizes[size],
             hasSurface && surface.radius,

@@ -6,6 +6,7 @@ import {
 import styled from '@emotion/styled';
 
 import { useDrawerContext } from './DrawerProvider';
+import { useZIndex } from '@styles/useZIndex';
 
 const StyledFloatingOverlay = styled(FloatingOverlay, {
   shouldForwardProp: (propName) => !propName.startsWith('$'),
@@ -14,12 +15,18 @@ const StyledFloatingOverlay = styled(FloatingOverlay, {
   $duration: number;
   $dismissable: boolean;
   $transitionStatus: ReturnType<typeof useTransitionStatus>['status'];
+  $zIndex: number | undefined;
 }>`
   transition-property: opacity;
   transition-duration: ${({ $duration }) => $duration}ms;
   transition-timing-function: ease;
   opacity: ${({ $transitionStatus }) =>
     $transitionStatus === 'close' ? 0 : 1};
+
+  /* Portalled to <body>, so it competes with the page: the drawer tier
+     (zIndexScaleV2 only; none without the flag). */
+  ${({ $inPortal, $zIndex }) =>
+    $inPortal && $zIndex !== undefined && `z-index: ${$zIndex};`}
 
   ${({ $inPortal }) =>
     !$inPortal &&
@@ -39,6 +46,7 @@ export const DrawerOverlay = ({
   const { duration, dismissable, transition, portalNode } = ctx.store;
 
   const inPortal = portalNode !== null;
+  const zIndex = useZIndex('drawer', undefined);
 
   return (
     <StyledFloatingOverlay
@@ -46,6 +54,7 @@ export const DrawerOverlay = ({
       $duration={duration}
       $dismissable={dismissable}
       $transitionStatus={transition.status}
+      $zIndex={zIndex}
       {...props}>
       {children}
     </StyledFloatingOverlay>

@@ -4,9 +4,11 @@ import * as C from '../..';
 import { CalendarType } from '../types';
 import { useDatePickerContext } from '../useDatePickerContext';
 import { CALENDAR_TYPE } from '../constants';
+import { useZIndex } from '@styles/useZIndex';
 
 export const DatePickerCalendar = () => {
   const theme = useTheme();
+  const zIndex = useZIndex('popover', 100);
   const components: Record<CalendarType, () => React.ReactNode> = {
     [CALENDAR_TYPE.DAYS]: DPC.DaysView,
     [CALENDAR_TYPE.MONTHS]: DPC.MonthsView,
@@ -31,7 +33,7 @@ export const DatePickerCalendar = () => {
         height: 368,
         flexDirection: 'row',
         alignItems: 'flex-start',
-        zIndex: 100,
+        zIndex,
       }}>
       <div
         css={{

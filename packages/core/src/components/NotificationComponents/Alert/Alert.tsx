@@ -11,6 +11,7 @@ import { alertObserver } from './alertObserver';
 import { AlertItem } from './AlertItem';
 import { containerStyles } from './styles';
 import { AlertProps, DynamicAlertParams } from './types';
+import { useZIndex } from '@styles/useZIndex';
 
 interface ActiveAlert extends DynamicAlertParams {
   id: string;
@@ -86,6 +87,7 @@ const Alert: FC<AlertProps> = ({
   maxAmount,
   styles,
 }) => {
+  const zIndex = useZIndex('toast', 9999);
   const [alerts, setAlerts] = useState<ActiveAlert[]>([]);
 
   // Each Alert instance gets a unique subscription key via useId().
@@ -136,7 +138,7 @@ const Alert: FC<AlertProps> = ({
     document.body;
 
   return createPortal(
-    <div css={containerStyles(position)}>
+    <div css={containerStyles(position, zIndex)}>
       {alerts.map((alert) => (
         <AlertItem
           key={alert.id}

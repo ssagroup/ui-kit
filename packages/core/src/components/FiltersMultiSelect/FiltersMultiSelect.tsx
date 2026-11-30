@@ -29,6 +29,7 @@ import {
   nextIncludeExcludeType,
 } from '@components/ContextMenu';
 import { FilterMenuItem, getMenuType, setFilterType } from './utils';
+import { useZIndex } from '@styles/useZIndex';
 
 export interface FiltersMultiSelectProps extends Pick<
   FieldProps,
@@ -77,6 +78,7 @@ export const FiltersMultiSelect = ({
   register,
 }: FiltersMultiSelectProps) => {
   const id = useId();
+  const popoverZIndex = useZIndex('popover', 100);
 
   const [wrapperRef] = useResizeObserver<HTMLDivElement>();
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -278,7 +280,7 @@ export const FiltersMultiSelect = ({
             <PopoverContent
               css={{
                 width: wrapperRef.current?.clientWidth,
-                zIndex: 100,
+                zIndex: popoverZIndex,
               }}
               isFocusManagerDisabled>
               <PopoverDescription css={{ width: '100%' }}>

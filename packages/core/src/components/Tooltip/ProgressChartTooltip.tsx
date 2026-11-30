@@ -6,6 +6,7 @@ import { TooltipContentBase } from './TooltipContentBase';
 import { ProgressChartTooltipProps } from './types';
 import { mapSizes } from './utils';
 import { chartTooltipText } from './styles';
+import { useZIndex } from '@styles/useZIndex';
 
 export const ProgressChartTooltip = ({
   caption,
@@ -14,10 +15,12 @@ export const ProgressChartTooltip = ({
   iconName,
   barProps = {},
 }: ProgressChartTooltipProps) => {
+  const tooltipZIndex = useZIndex('tooltip', 9999);
   const { color } = barProps;
 
   return (
     <TooltipContentBase
+      $zIndex={tooltipZIndex}
       hasShadow={false}
       css={[
         mapSizes.small,
