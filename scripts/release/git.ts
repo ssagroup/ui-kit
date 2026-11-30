@@ -15,9 +15,26 @@ export async function ensureCleanWorkingDirectory() {
   }
 }
 
+// `pnpm publish` used to enforce this through its git checks, but publishing
+// now happens before the release commit, so those checks are skipped.
+export const ensureReleaseBranch = async (branch = 'main') => {
+  const current = (await git.revparse(['--abbrev-ref', 'HEAD'])).trim();
+  if (current !== branch) {
+    console.error(
+      chalk.red(
+        `❌ Releases must run from "${branch}", current branch is "${current}".`,
+      ),
+    );
+    process.exit(1);
+  }
+};
+
 export async function commitRelease(message: string) {
   await git.add('.');
   await git.commit(message);
+  // Packages are already on npm at this point, so pick up anything pushed
+  // to the branch during the build/publish instead of failing the push.
+  await git.raw(['pull', '--rebase']);
   await git.push();
 }
 

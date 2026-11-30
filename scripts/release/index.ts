@@ -9,6 +9,7 @@ import {
 import {
   ensureCleanWorkingDirectory,
   commitRelease,
+  ensureReleaseBranch,
   resetWorkingDirectory,
 } from './git';
 import { setAccessToken, promptForOTP } from './npm';
@@ -126,6 +127,10 @@ const program = new Command()
 
       const shouldPersistChanges = !dryRun && !isCanary;
 
+      if (shouldPersistChanges) {
+        await ensureReleaseBranch();
+      }
+
       let otp: string | undefined;
       if (!process.env.CI && !dryRun) {
         otp = await promptForOTP();
@@ -134,7 +139,9 @@ const program = new Command()
       const publishOptions = {
         tag,
         otp,
-        noGitChecks: !shouldPersistChanges,
+        // The version bump is committed only after publishing, so the
+        // working tree is dirty here; the branch is checked above instead.
+        noGitChecks: true,
         dryRun,
       };
 
@@ -146,25 +153,43 @@ const program = new Command()
         if (!dryRun) {
           await $$`pnpm -w build:all`;
         }
-        if (shouldPersistChanges) {
+
+        const monorepoPath =
+          CORE_PACKAGES_TO_RELEASE['@ssa-ui-kit/ui-kit-monorepo'];
+        const packagesToPublish = packages.filter(
+          // skip publishing the monorepo itself
+          ({ path }) => path !== monorepoPath,
+        );
+
+        const publishTasks = await Promise.allSettled(
+          packagesToPublish.map(({ path }) =>
+            publishPackage({ ...publishOptions, path }),
+          ),
+        );
+        const failedPublishTasks = publishTasks.filter(
+          (task) => task.status === 'rejected',
+        );
+        const publishedCount =
+          packagesToPublish.length - failedPublishTasks.length;
+
+        // Commit only once something is on npm: a release where nothing got
+        // published (e.g. auth failure) leaves no version bump behind. If at
+        // least one package made it, the bump must be pushed so the next
+        // release doesn't try to reuse an already published version.
+        if (shouldPersistChanges && publishedCount > 0) {
           await commitRelease(
             `Release\n\n${packages.map(({ name, version }) => `- ${name}: ${version}`).join('\n')}\n\n[skip ci]`,
           );
         }
 
-        const monorepoPath =
-          CORE_PACKAGES_TO_RELEASE['@ssa-ui-kit/ui-kit-monorepo'];
-
-        const publishTasks = await Promise.allSettled(
-          packages
-            // skip publishing the monorepo itself
-            .filter(({ path }) => path !== monorepoPath)
-            .map(({ path }) => publishPackage({ ...publishOptions, path })),
-        );
-        const failedPublishTasks = publishTasks.filter(
-          (task) => task.status === 'rejected',
-        );
         if (failedPublishTasks.length > 0) {
+          if (shouldPersistChanges && publishedCount > 0) {
+            console.error(
+              chalk.red(
+                `❌ Partial release: ${publishedCount}/${packagesToPublish.length} packages published and the version bump was pushed. Publish the failed ones manually at the same version.`,
+              ),
+            );
+          }
           console.error(
             chalk.red(
               `❌ Failed to publish packages:\n${failedPublishTasks

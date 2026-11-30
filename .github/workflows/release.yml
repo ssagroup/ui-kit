@@ -40,6 +40,8 @@ on:
 
 permissions:
   contents: write
+  # Lets npm trusted publishing (OIDC) authenticate this workflow.
+  id-token: write
 
 jobs:
   release:
@@ -79,4 +81,6 @@ jobs:
             ${release_options[@]}
         shell: bash
         env:
+          # Fallback only: npm tries trusted publishing (OIDC) first. Remove once
+          # every package has a trusted publisher and token publishing is disallowed.
           NPM_TOKEN: ${{secrets.NPM_TOKEN}}
