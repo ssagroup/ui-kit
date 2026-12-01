@@ -15,6 +15,7 @@ import {
   Textarea,
   TextField,
   TimePicker,
+  TimeRangePicker,
   Typeahead,
   TypeaheadOption,
 } from '@components';
@@ -183,6 +184,15 @@ const Row = ({
             <TimePicker
               name="timePicker"
               label={label('TimePicker')}
+              disabled={disabled}
+              required={required}
+            />
+          </div>
+
+          <div data-field="TimeRangePicker">
+            <TimeRangePicker
+              name="timeRangePicker"
+              label={label('TimeRangePicker')}
               disabled={disabled}
               required={required}
             />

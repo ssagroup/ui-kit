@@ -1,0 +1,94 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as TimeRangePickerStories from './TimeRangePicker.stories';
+import { DOCUMENTED_TIME_RANGE_PICKER_PROPS } from './TimeRangePicker.stories';
+
+<Meta of={TimeRangePickerStories} />
+
+# TimeRangePicker
+
+A start and an end time in one field. Type the digits or pick from the hour / minute / second columns, which open under the side you are editing. Both sides are 24-hour `HH:mm[:ss]` strings, so the value needs no time zone and goes straight to an API.
+
+```tsx
+import { TimeRangePicker, type TimeRangeCompleteValue } from '@ssa-ui-kit/core';
+
+const [hours, setHours] = useState<TimeRangeCompleteValue | undefined>([
+  '09:00',
+  '17:30',
+]);
+
+<TimeRangePicker name="hours" label="Working hours" value={hours} onChange={setHours} />
+<TimeRangePicker name="meeting" hourCycle={12} minuteStep={15} allowOvernight={false} />
+```
+
+<Canvas of={TimeRangePickerStories.Default} />
+<Controls
+  of={TimeRangePickerStories.Default}
+  include={DOCUMENTED_TIME_RANGE_PICKER_PROPS}
+/>
+
+## Formats and sizes
+
+- `format`: `H` (hours), `HM` (default) or `HMS`, on both sides. It sets the typed digits, the dropdown columns and the emitted strings (`HH:00`, `HH:mm`, `HH:mm:ss`).
+- `hourCycle`: `24` (default) or `12`. The 12-hour clock adds an AM/PM column. **AM/PM is picked in the dropdown, not typed.**
+- `size`: field height only. `large` 44px (default), `medium` 40px, `small` 36px.
+
+<Canvas of={TimeRangePickerStories.FormatsAndSizes} />
+
+## Icons and placeholders
+
+- `icon`: any node at the end of the field, a 16px clock by default. Clicking it toggles the dropdown for the side last edited (the start at first).
+- `showIcon={false}` hides it. Clicking either input still opens the dropdown.
+- Placeholders follow `format` and `hourCycle` (`hh:mm`, `hh:mm:ss AM`, …). `placeholder` overrides them: a string sets both sides, a `[start, end]` pair sets each.
+
+<Canvas of={TimeRangePickerStories.IconsAndPlaceholders} />
+
+## Range rules
+
+- `allowOvernight` (default `true`): an end earlier than the start is a range that crosses midnight (`22:00` › `06:00`). Durations and "is time X inside" checks must handle the wrap.
+- `allowOvernight={false}`: end options before the start are disabled and a typed earlier end is dropped. Moving the start past the end clears the end.
+- `minuteStep`, `secondStep`, `minTime`, `maxTime` work as in [TimePicker](?path=/docs/components-timepicker--docs) and apply to both sides.
+- When the end is empty, its columns open scrolled to the start time.
+
+<Canvas of={TimeRangePickerStories.RangeRules} />
+
+## States
+
+- `status`: `basic` (default), `error` or `success`. Colours the border and `helperText`.
+- `disabled` blocks typing and the dropdown on both sides.
+- `required` adds the red `*` to the label and sets `aria-required` on both inputs.
+
+<Canvas of={TimeRangePickerStories.States} />
+
+## Example with content
+
+- **`onChange` fires only with a complete `[start, end]` pair.** Filling just one side emits nothing. Clearing a side of a complete range emits `undefined` once.
+- **Flow**: typing the start in full, or pressing **Enter** on it, moves focus to the end. Fixing a digit in the middle of the start does not.
+- **Controlled**: pass `value` and `onChange`. `value={undefined}` clears both sides. When the parent echoes back the `undefined` it was just given, the side the user still has filled is kept. A change the parent does not take (its `value` stays put) is rolled back.
+- Incoming values are brought to the `format` (`09:30:00` shows as `09:30` with `HM`). Unparseable strings show as empty.
+- **`onBlur`** fires when focus leaves the field and its dropdown, not when it moves from the start to the end, so a form does not validate a half-filled range.
+- **In a form**: not bound to react-hook-form. Wire it through `Controller` (the forwarded ref is the start input) and map `fieldState.error` to `status` and `helperText`.
+
+```tsx
+<Controller
+  name="time"
+  control={control}
+  rules={{ required: 'Pick a start and an end' }}
+  render={({ field, fieldState }) => (
+    <TimeRangePicker
+      {...field}
+      label="Time"
+      status={fieldState.error ? 'error' : 'basic'}
+      helperText={fieldState.error?.message}
+    />
+  )}
+/>
+```
+
+<Canvas of={TimeRangePickerStories.ExamplesWithContent} />
+
+## Accessibility
+
+- Each input is a `combobox` with `aria-expanded` and `aria-haspopup="listbox"`, named `"<label> start"` / `"<label> end"` ("Start time" / "End time" without a label). The label's `htmlFor` points at the start input.
+- **ArrowDown** opens the dropdown and moves focus to the hours column. **Enter** on the start (in the input or the columns) moves to the end. **Enter** on the end or **Escape** closes and returns focus to the input.
+- Each column is a `listbox` (`Hours`, `Minutes`, `Seconds`, `AM/PM`). **ArrowUp/ArrowDown/Home/End** change its value. **Tab** moves to the next column and, after the last one, back to the input.
+- The icon button is labelled "Open time picker" / "Close time picker". A custom `icon` keeps that label.

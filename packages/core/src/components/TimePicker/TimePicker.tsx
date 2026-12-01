@@ -1,12 +1,9 @@
 import {
-  ChangeEvent,
   FocusEvent,
   ForwardedRef,
   KeyboardEvent,
   forwardRef,
-  useLayoutEffect,
   useRef,
-  useState,
 } from 'react';
 import { useTheme } from '@emotion/react';
 import { useMergeRefs } from '@floating-ui/react';
@@ -19,28 +16,15 @@ import { Popover, PopoverTrigger } from '@components/Popover';
 import { TimePanel } from './components/TimePanel';
 import { TimePanelPopoverContent } from './components/TimePanelPopoverContent';
 import { useTimePanelDropdown } from './hooks/useTimePanelDropdown';
+import { useTimeTextInput } from './hooks/useTimeTextInput';
 import { FIELD_HEIGHTS } from './styles';
-import { TimeParts, TimePickerProps } from './types';
+import { TimePickerProps } from './types';
 import {
-  Meridiem,
   alignRangeToFormat,
-  caretAfterDigits,
-  countDigits,
-  digitsToParts,
-  digitsToText,
-  formatDisplay,
-  getMeridiem,
   getPlaceholder,
-  isInRange,
   parseTime,
-  sanitizeDigits,
   toValueString,
 } from './utils';
-
-interface Draft {
-  digits: string;
-  meridiem: Meridiem;
-}
 
 const TimePickerInner = (
   props: TimePickerProps,
@@ -76,7 +60,6 @@ const TimePickerInner = (
   const theme = useTheme();
   const inputRef = useRef<HTMLInputElement>(null);
   const mergedRef = useMergeRefs([inputRef, ref]);
-  const pendingCaretRef = useRef<number | null>(null);
 
   const [value, setValue] = useControllableState<string | undefined>({
     controlled: 'value' in props,
@@ -84,7 +67,6 @@ const TimePickerInner = (
     defaultValue,
     onChange,
   });
-  const [draft, setDraft] = useState<Draft | null>(null);
   const {
     isOpen,
     setOpen,
@@ -92,87 +74,28 @@ const TimePickerInner = (
     handleInputKeyDown: handleDropdownKeyDown,
     handlePanelKeyDown,
   } = useTimePanelDropdown({ disabled, inputRef, onOpen, onClose });
-  // AM/PM cannot be typed, so clearing the field and typing again must keep
-  // the half of the day the user last had.
-  const lastMeridiemRef = useRef<Meridiem>('AM');
 
   const parts = parseTime(value);
   const range = alignRangeToFormat(
     { min: parseTime(minTime), max: parseTime(maxTime) },
     format,
   );
-  if (parts) lastMeridiemRef.current = getMeridiem(parts.hour);
-  const committedMeridiem = lastMeridiemRef.current;
 
-  let text = '';
-  if (draft) {
-    text = digitsToText(draft.digits, hourCycle, draft.meridiem);
-  } else if (parts) {
-    text = formatDisplay(parts, format, hourCycle);
-  }
-
-  const commit = (next: TimeParts | undefined) => {
-    setDraft(null);
-    const nextValue = next && toValueString(next, format);
-    if (nextValue !== value) setValue(nextValue);
-  };
-
-  useLayoutEffect(() => {
-    const caret = pendingCaretRef.current;
-    const input = inputRef.current;
-    if (caret === null || !input || document.activeElement !== input) return;
-    pendingCaretRef.current = null;
-    input.setSelectionRange(caret, caret);
+  const { text, handleChange, commitPick, clearDraft } = useTimeTextInput({
+    parts,
+    onCommit: (next) => {
+      const nextValue = next && toValueString(next, format);
+      if (nextValue !== value) setValue(nextValue);
+    },
+    format,
+    hourCycle,
+    range,
+    inputRef,
   });
-
-  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const raw = event.currentTarget.value;
-    const caret = event.currentTarget.selectionStart ?? raw.length;
-    const previousDigits = text.replace(/\D/g, '');
-    let rawDigits = raw.replace(/\D/g, '');
-    let digitsBeforeCaret = countDigits(raw.slice(0, caret));
-
-    // Backspace over a ':' (or the AM/PM suffix) removes no digit; treat it
-    // as deleting the digit in front of the caret, as a mask would.
-    if (
-      raw.length < text.length &&
-      rawDigits === previousDigits &&
-      digitsBeforeCaret > 0
-    ) {
-      rawDigits =
-        rawDigits.slice(0, digitsBeforeCaret - 1) +
-        rawDigits.slice(digitsBeforeCaret);
-      digitsBeforeCaret -= 1;
-    }
-
-    const digits = sanitizeDigits(rawDigits, format, hourCycle);
-    const meridiem = draft?.meridiem ?? committedMeridiem;
-    // Auto-inserted leading zeros push the caret right with them.
-    const caretDigits = Math.min(
-      digitsBeforeCaret + Math.max(0, digits.length - rawDigits.length),
-      digits.length,
-    );
-    pendingCaretRef.current = caretAfterDigits(
-      digitsToText(digits, hourCycle, meridiem),
-      caretDigits,
-    );
-
-    if (!digits) {
-      commit(undefined);
-      return;
-    }
-
-    const complete = digitsToParts(digits, format, hourCycle, meridiem);
-    if (complete && isInRange(complete, range)) {
-      commit(complete);
-    } else {
-      setDraft({ digits, meridiem });
-    }
-  };
 
   const handleBlur = (event: FocusEvent<HTMLInputElement>) => {
     // A half-typed or out-of-range time is dropped, not emitted.
-    setDraft(null);
+    clearDraft();
     onBlur?.(event);
     inputProps?.inputProps?.onBlur?.(event);
   };
@@ -180,11 +103,6 @@ const TimePickerInner = (
   const handleInputKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     handleDropdownKeyDown(event);
     inputProps?.inputProps?.onKeyDown?.(event);
-  };
-
-  const handlePanelChange = (next: TimeParts) => {
-    pendingCaretRef.current = null;
-    commit(next);
   };
 
   const id = inputProps?.inputProps?.id ?? `formElement-${name}`;
@@ -277,7 +195,7 @@ const TimePickerInner = (
         <TimePanelPopoverContent className={classNames?.dropdown}>
           <TimePanel
             value={parts}
-            onChange={handlePanelChange}
+            onChange={commitPick}
             format={format}
             hourCycle={hourCycle}
             minuteStep={minuteStep}
