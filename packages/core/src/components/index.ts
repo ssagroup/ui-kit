@@ -241,6 +241,8 @@ export * from './Pagination';
 export { default as Link } from './Link';
 export type { LinkProps } from './Link/Link.types';
 export * from './WithLink';
+export * from './TextLink';
+export type * from './TextLink/types';
 
 export { default as Wrapper } from './Wrapper';
 export * from './Wrapper';

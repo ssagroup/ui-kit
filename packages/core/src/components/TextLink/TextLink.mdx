@@ -1,0 +1,78 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as TextLinkStories from './TextLink.stories';
+import { DOCUMENTED_TEXT_LINK_PROPS } from './TextLink.stories';
+
+<Meta of={TextLinkStories} />
+
+# TextLink
+
+A text link with optional icons before and after the text. It navigates inside the app through react-router (`to`) or renders a plain anchor (`href`). It replaces the deprecated `Link`.
+
+```tsx
+import { TextLink } from '@ssa-ui-kit/core';
+
+<TextLink to="/settings">Settings</TextLink>
+<TextLink href="https://example.com" target="_blank" endIcon="follow-link">
+  Help centre
+</TextLink>
+<TextLink to="/employees" startIcon="carrot-left" color="neutral" underline={false}>
+  Back to employees
+</TextLink>
+```
+
+<Canvas of={TextLinkStories.Default} />
+<Controls of={TextLinkStories.Default} include={DOCUMENTED_TEXT_LINK_PROPS} />
+
+## Sizes and states
+
+- `size`: `small` (12px text, 16px icons), `medium` (14px / 18px, default) or `large` (16px / 20px).
+- **Hover** and **keyboard focus** darken the text and named icons. Keyboard focus also draws a blue ring around the link. Mouse clicks don't show the ring (`:focus-visible`).
+- `disabled`: lighter colour, no destination, skipped by Tab, clicks are ignored.
+
+<Canvas of={TextLinkStories.SizesAndStates} />
+
+## Icons
+
+- `startIcon` and `endIcon` are optional, so a link has no icons, one of them or both.
+- A **kit icon name** (`'carrot-right'`) is sized by `size` and painted in the link colour, including hover and disabled.
+- **Any node** is rendered as is and keeps its own size and colour.
+
+<Canvas of={TextLinkStories.Icons} />
+
+## Colours
+
+| `color`                                           | Default     | Hover and focus     | Disabled                      |
+| ------------------------------------------------- | ----------- | ------------------- | ----------------------------- |
+| `primary` (default)                               | theme blue  | dark blue           | light blue                    |
+| `neutral`                                         | dark grey   | darker grey         | grey                          |
+| theme key (`'green'`) or CSS colour (`'#e5484d'`) | that colour | that colour, darker | that colour, half transparent |
+
+The colour paints the text and named icons. Node icons keep their own colours.
+
+<Canvas of={TextLinkStories.Colors} />
+
+## Underline
+
+- `underline` (default `true`) draws a line under the text in the text colour at 40% strength. On hover and keyboard focus it goes to full strength.
+- Set `underline={false}` for links that sit in headers, toolbars or next to a back arrow.
+
+<Canvas of={TextLinkStories.Underline} />
+
+## Destinations
+
+- `to`: an in-app route. Renders a react-router `Link`, so the app must have a router above it. Router props (`replace`, `state`, …) are passed through.
+- `href`: a plain `<a>` for other sites, files or `mailto:`. With `target="_blank"`, `rel` defaults to `noopener noreferrer`. Pass your own `rel` to change it.
+- `to` and `href` are mutually exclusive.
+
+<Canvas of={TextLinkStories.Destinations} />
+
+## Example with content
+
+<Canvas of={TextLinkStories.ExamplesWithContent} />
+
+## Accessibility
+
+- Renders a native link, so Enter activates it. The text is the accessible name, and named icons are `aria-hidden`.
+- Keyboard focus shows a 1px blue ring.
+- A disabled link keeps `role="link"` with `aria-disabled="true"`, so screen readers announce it as a disabled link. It has no `href` and is not in the tab order.
+- For `target="_blank"`, say in the text that the link opens a new tab, or add an icon such as `follow-link`.

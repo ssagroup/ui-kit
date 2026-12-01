@@ -24,7 +24,7 @@ import CardContent from '@components/CardContent';
 import TextField from '@components/TextField';
 import Button from '@components/Button';
 import Typography from '@components/Typography';
-import Link from '@components/Link';
+import { TextLink } from '@components/TextLink';
 import FormAction from '@components/FormAction';
 import FormGroup from '@components/FormGroup';
 import Icon from '@components/Icon';
@@ -144,7 +144,7 @@ export const SingIn: StoryObj<typeof Card> = () => {
             </FormGroup>
 
             <FormGroup>
-              <Link href="#">Forgot password?</Link>
+              <TextLink href="#">Forgot password?</TextLink>
             </FormGroup>
 
             <FormAction>
@@ -153,7 +153,7 @@ export const SingIn: StoryObj<typeof Card> = () => {
 
             <span css={wrapper}>
               <Typography variant="subtitle">Don’t have an account?</Typography>
-              <Link href="#">Sign Up</Link>
+              <TextLink href="#">Sign Up</TextLink>
             </span>
           </Form>
         </CardContent>
@@ -261,7 +261,7 @@ export const ForgotPasswordTemplate: StoryObj<typeof Card> = () => {
               <Typography variant="subtitle">
                 Didn’t receive the email?
               </Typography>
-              <Link href="#">Resend</Link>
+              <TextLink href="#">Resend</TextLink>
             </span>
           </div>
         </CardContent>

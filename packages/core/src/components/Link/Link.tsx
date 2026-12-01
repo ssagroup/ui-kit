@@ -13,6 +13,9 @@ import { LinkBase } from './LinkBase';
  * When `target="_blank"` is used, `rel` defaults to `noopener noreferrer` so a
  * new tab can't reach back into the opener; pass an explicit `rel` to override.
  *
+ * @deprecated Use `TextLink` instead: it has sizes, colours, icons and
+ * react-router support. `Link` will be removed in the next major release.
+ *
  * @category Navigation
  *
  * @example
