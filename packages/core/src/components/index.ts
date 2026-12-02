@@ -315,3 +315,5 @@ export * from './TimeRangePicker';
 export type * from './TimeRangePicker/types';
 export * from './DurationField';
 export type * from './DurationField/types';
+export * from './Banner';
+export type * from './Banner/types';

@@ -5,13 +5,15 @@
  * readable text/icon colors, darkened border/accent shades, or luminance checks.
  *
  * Theme colors are `rgba(r, g, b, a)` strings. Arbitrary CSS colors passed by
- * consumers may be hex (`#rrggbb`) or any valid CSS color. Functions here handle
- * both formats and fall back gracefully (returning the original string) for
- * formats they cannot parse.
+ * consumers are read directly when they are rgb()/rgba() or 3/4/6/8-digit hex;
+ * in a browser, other colours (names, hsl() …) are normalised through a canvas
+ * first. What still can't be read (CSS variables, currentColor, anything in
+ * jsdom/SSR beyond rgb and hex) falls back gracefully: the original string, or
+ * dark text for getReadableColor.
  */
 
-/** Extracts [r, g, b] (0-255) from an rgba/rgb or #rrggbb string. */
-function parseRgb(color: string): [number, number, number] | null {
+/** Parses rgb()/rgba() and #rgb, #rgba, #rrggbb, #rrggbbaa (alpha ignored). */
+const parseRgbSyntax = (color: string): [number, number, number] | null => {
   const rgbMatch = color.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
   if (rgbMatch) {
     return [
@@ -21,16 +23,69 @@ function parseRgb(color: string): [number, number, number] | null {
     ];
   }
 
-  const hexMatch = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(color);
-  if (hexMatch) {
+  // The '#' stays optional for 6 digits only, as before: a bare 3- or
+  // 4-letter word is more likely a colour name than hex.
+  const hex =
+    /^#?([a-f\d]{6})$/i.exec(color)?.[1] ??
+    /^#([a-f\d]{8})$/i.exec(color)?.[1].slice(0, 6) ??
+    /^#([a-f\d]{3,4})$/i
+      .exec(color)?.[1]
+      .slice(0, 3)
+      .replace(/./g, (digit) => digit + digit);
+  if (hex) {
     return [
-      parseInt(hexMatch[1], 16),
-      parseInt(hexMatch[2], 16),
-      parseInt(hexMatch[3], 16),
+      parseInt(hex.slice(0, 2), 16),
+      parseInt(hex.slice(2, 4), 16),
+      parseInt(hex.slice(4, 6), 16),
     ];
   }
 
   return null;
+};
+
+let colorContext: CanvasRenderingContext2D | null | undefined;
+const normalizedColors = new Map<string, string | null>();
+
+/**
+ * Lets the browser turn any other CSS colour (names, hsl(), hwb(), color())
+ * into #rrggbb or rgba() through a canvas fillStyle. Returns null outside a
+ * browser, in jsdom (its canvas is a stub that logs an error), and for colours
+ * the browser rejects. CSS variables and currentColor can't be resolved here:
+ * they need an element to resolve against.
+ */
+const normalizeWithCanvas = (color: string): string | null => {
+  if (normalizedColors.has(color)) return normalizedColors.get(color)!;
+
+  if (colorContext === undefined) {
+    colorContext =
+      typeof document === 'undefined' ||
+      typeof navigator === 'undefined' ||
+      navigator.userAgent.includes('jsdom')
+        ? null
+        : document.createElement('canvas').getContext('2d');
+  }
+  let result: string | null = null;
+  if (colorContext) {
+    // An invalid colour leaves fillStyle unchanged, so set two different
+    // sentinels and accept the result only if both runs agree.
+    colorContext.fillStyle = '#000000';
+    colorContext.fillStyle = color;
+    const first = String(colorContext.fillStyle);
+    colorContext.fillStyle = '#ffffff';
+    colorContext.fillStyle = color;
+    result = first === String(colorContext.fillStyle) ? first : null;
+  }
+  normalizedColors.set(color, result);
+  return result;
+};
+
+/** Extracts [r, g, b] (0-255) from a CSS colour; null if it can't be read. */
+function parseRgb(color: string): [number, number, number] | null {
+  const direct = parseRgbSyntax(color.trim());
+  if (direct) return direct;
+
+  const normalized = normalizeWithCanvas(color.trim());
+  return normalized ? parseRgbSyntax(normalized) : null;
 }
 
 /**

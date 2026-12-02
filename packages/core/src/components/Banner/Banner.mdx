@@ -1,0 +1,87 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as BannerStories from './Banner.stories';
+import { DOCUMENTED_BANNER_PROPS } from './Banner.stories';
+
+<Meta of={BannerStories} />
+
+# Banner
+
+A full-width strip that tells users about something important on the page: a trial ending, scheduled maintenance, a locked period. It is a static part of the layout, not a notification. It does not float, animate or announce itself. Render it where it should appear and stop rendering it when it is no longer needed.
+
+```tsx
+import { Banner } from '@ssa-ui-kit/core';
+
+const [visible, setVisible] = useState(true);
+
+{
+  visible && (
+    <Banner
+      action={{ label: 'Upgrade', href: '/billing' }}
+      secondaryAction={{ label: 'Compare plans', onClick: openPlans }}
+      onClose={() => setVisible(false)}>
+      Your trial ends in 3 days
+    </Banner>
+  );
+}
+```
+
+<Canvas of={BannerStories.Default} />
+<Controls of={BannerStories.Default} include={DOCUMENTED_BANNER_PROPS} />
+
+## Colours
+
+| `color`                                                 | Background           | Text, icon, text button, close                  |
+| ------------------------------------------------------- | -------------------- | ----------------------------------------------- |
+| `primary` (default)                                     | theme blue           | white                                           |
+| `secondary`                                             | light grey           | dark grey                                       |
+| `success` / `warning` / `error`                         | green / orange / red | white                                           |
+| theme key (`'purpleVivid'`) or CSS colour (`'#fde47d'`) | that colour          | white or dark grey, whichever has more contrast |
+
+Custom colours are read as hex (3, 4, 6 or 8 digits), `rgb()`/`rgba()`, colour names and other CSS colour functions. CSS variables (`var(--brand)`) and `currentColor` can't be read without the page around them, so they get dark text. Pass the resolved colour instead.
+
+The main action is always a white button with dark text.
+
+<Canvas of={BannerStories.Colors} />
+
+## Content
+
+- `children`: the message. Plain text or inline markup such as bold text or a `TextLink`.
+- `icon`: a kit icon name (20px, in the text colour) or any node, which keeps its own size and colour. Defaults to `'check-circle'`. Pass `null` to hide it.
+- `action`: the main action, a white button. `secondaryAction`: a text button after it. Both take `{ label, onClick?, href?, target? }`. With `href` the action renders a link, otherwise a `<button>`.
+- `onClose`: shows a close button on the right. The banner does not hide itself; stop rendering it in the handler.
+
+<Canvas of={BannerStories.Content} />
+
+## Long text
+
+- By default a long message wraps and the banner grows taller than 48px. The actions move to the next line when they no longer fit.
+- `truncate` keeps the message on one line and cuts it with an ellipsis. Hovering a cut message shows it in full in a tooltip. A message that fits gets no tooltip.
+- In a CSS grid or an auto-sized flex item, give the parent cell `min-width: 0`, as with any one-line text. Otherwise the cell grows to the full message length.
+
+<Canvas of={BannerStories.LongText} />
+
+## Width
+
+- `width` takes any CSS width: a number (px) or a string. Defaults to `'100%'`.
+
+<Canvas of={BannerStories.Width} />
+
+## Mobile layout
+
+- Below 900px of **screen** width (the `upToMd` breakpoint) the padding drops from 40px to 16px, the message moves to the left and the actions to the right. The close button stays.
+- It follows the screen, not the banner's own width: a narrow banner on a wide screen keeps the centred layout.
+- Docs pages render at desktop width; open the story itself to see the mobile layout.
+
+<Canvas of={BannerStories.MobileLayout} />
+
+## Example with content
+
+<Canvas of={BannerStories.ExamplesWithContent} />
+
+## Accessibility
+
+- The banner has no role, so screen readers read it in page order without interrupting. To make it a landmark, pass `role="region"` and an `aria-label`. Don't add `role="alert"` or `aria-live` to a banner that is on the page from the start.
+- The named icon is decorative (`aria-hidden`). A node icon that carries meaning needs its own accessible name.
+- Actions are native buttons or links. The close button is named by `closeLabel` (default `'Close'`); make it specific, such as `'Close trial banner'`, when a page has several banners.
+- A cut message (`truncate`) stays complete for screen readers; only the display is cut.
+- White text on the presets follows the design but is below the WCAG AA 4.5:1 ratio for 14px text: about 4.2:1 on `primary`, 3.9:1 on `error` and 2.2:1 on `success` and `warning`. `secondary` passes. Readable custom colours always get the higher-contrast text colour.
