@@ -10,9 +10,9 @@ https://nextjs.org/telemetry
 
    ▲ Next.js 15.5.19
 
-[MDX] updated map file in 30.821085999999923ms
+[MDX] updated map file in 76.97745799999984ms
    Creating an optimized production build ...
- ✓ Compiled successfully in 39.2s
+ ✓ Compiled successfully in 45s
    Skipping linting
    Checking validity of types ...
    Collecting page data ...
