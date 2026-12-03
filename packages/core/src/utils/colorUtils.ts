@@ -239,3 +239,26 @@ export const getReadableColor = (
     ? lightText
     : darkText;
 };
+
+/**
+ * Mixes a colour with white, keeping `weight` (0-1) of the colour, as a solid
+ * `rgb()` string. Gives a pale tint of any colour, such as a light circle
+ * behind an icon.
+ *
+ * Colours that can't be read here (CSS variables, currentColor, anything in
+ * jsdom/SSR beyond rgb and hex) are left to the browser through
+ * `color-mix()`.
+ *
+ * @param color - Any CSS colour.
+ * @param weight - Share of `color` in the mix, from 0 (white) to 1 (the colour).
+ */
+export const tintColor = (color: string, weight: number): string => {
+  const rgb = parseRgb(color);
+  if (!rgb) {
+    return `color-mix(in srgb, ${color} ${Math.round(weight * 100)}%, white)`;
+  }
+  const [r, g, b] = rgb.map((channel) =>
+    Math.round(channel * weight + 255 * (1 - weight)),
+  );
+  return `rgb(${r}, ${g}, ${b})`;
+};

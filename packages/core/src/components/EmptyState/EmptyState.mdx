@@ -1,0 +1,85 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as EmptyStateStories from './EmptyState.stories';
+import { DOCUMENTED_EMPTY_STATE_PROPS } from './EmptyState.stories';
+
+<Meta of={EmptyStateStories} />
+
+# EmptyState
+
+An icon in a tinted circle with an optional title, description and action. Use it where a list, table, search or widget has nothing to show, or where content could not be loaded, and tell users what to do next.
+
+```tsx
+import { EmptyState, Button } from '@ssa-ui-kit/core';
+
+<EmptyState
+  icon="search"
+  title="No results"
+  description="Try a different search term or clear the filters."
+  action={
+    <Button
+      size="small"
+      variant="primary"
+      text="Clear filters"
+      onClick={clearFilters}
+    />
+  }
+/>;
+```
+
+<Canvas of={EmptyStateStories.Default} />
+<Controls
+  of={EmptyStateStories.Default}
+  include={DOCUMENTED_EMPTY_STATE_PROPS}
+/>
+
+## Sizes
+
+| `size`            | Circle | Icon | Title | Description |
+| ----------------- | ------ | ---- | ----- | ----------- |
+| `small`           | 64px   | 32px | 14px  | 12px        |
+| `medium`          | 88px   | 44px | 16px  | 14px        |
+| `large` (default) | 120px  | 60px | 16px  | 14px        |
+
+- The large circle matches the design. Use small inside widgets and cards, large on full pages.
+
+<Canvas of={EmptyStateStories.Sizes} />
+
+## Content
+
+- `icon`: a kit icon name, sized and coloured by the component, or any node, which keeps its own size and colour. Defaults to `'archive'`. Pass `null` to hide the circle.
+- `title`: a short headline. `description`: one or two sentences, wrapped at 400px.
+- `action`: any node, usually one or two `Button`s. Several nodes are laid out in a row with an 8px gap.
+- Every part is optional. Parts that aren't passed take no space.
+
+<Canvas of={EmptyStateStories.Content} />
+
+## Icons
+
+- The design's illustrations are replaced by kit icons. Pick the icon closest to the content: `search` for no results, `folder` or `file-mark` for files, `user` for people, `link` or `email` for failed actions.
+- Any icon from the kit works. Browse them under **Design System / Icons**.
+
+<Canvas of={EmptyStateStories.Icons} />
+
+## Colours
+
+| `color`                                           | Icon        | Circle                     |
+| ------------------------------------------------- | ----------- | -------------------------- |
+| not set (default)                                 | soft blue   | light grey (`greyLighter`) |
+| theme key (`'green'`) or CSS colour (`'#8b5cf6'`) | that colour | that colour, 12% on white  |
+
+- CSS variables and `currentColor` can't be read in JavaScript, so their circle tint is left to the browser through `color-mix()`.
+- The title and description always stay dark grey.
+
+<Canvas of={EmptyStateStories.Colors} />
+
+## Example with content
+
+- EmptyState centres its content but doesn't fill or centre itself in its parent. Give it padding or a centred container where it replaces content.
+
+<Canvas of={EmptyStateStories.ExamplesWithContent} />
+
+## Accessibility
+
+- The circle and icon are decorative (`aria-hidden`). The title and description are plain text read in page order.
+- EmptyState has no role. When it replaces content after a user action, such as a search with no results, pass `role="status"` so screen readers announce it.
+- The title is plain text, not a heading. When it should be a heading in the page outline, pass one: `title={<h3>No documents</h3>}`.
