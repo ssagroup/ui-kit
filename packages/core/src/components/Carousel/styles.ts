@@ -73,13 +73,10 @@ export const image = (fit: CarouselFit) => css`
   user-select: none;
 `;
 
-export const placeholder = (theme: Theme) => css`
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/** Makes the picture placeholder fill a slide or thumbnail. */
+export const fill = css`
   width: 100%;
   height: 100%;
-  background: ${theme.colors.greyFocused};
 `;
 
 const controlsBase = css`

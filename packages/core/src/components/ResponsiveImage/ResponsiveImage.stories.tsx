@@ -33,3 +33,23 @@ export const Default: StoryObj<typeof ResponsiveImage> = () => {
 };
 
 Default.storyName = 'ResponsiveImage';
+
+export const BrokenImage: StoryObj<typeof ResponsiveImage> = {
+  render: () => (
+    <ResponsiveImage
+      srcSet="/missing-logo-90.png 90w"
+      sizes="90px"
+      src="/missing-logo-90.png"
+      alt="SSA UI Kit"
+      css={{ width: 90, height: 51, borderRadius: 8 }}
+    />
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'When the image fails to load, a grey picture placeholder takes its place with the same styles, named by `alt`.',
+      },
+    },
+  },
+};

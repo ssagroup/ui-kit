@@ -4,6 +4,7 @@ import { useTheme } from '@emotion/react';
 import { useCallbackRef, useControllableState } from '@ssa-ui-kit/hooks';
 
 import Icon from '@components/Icon';
+import { PicturePlaceholder } from '@components/PicturePlaceholder';
 
 import { CarouselItem, CarouselProps } from './types';
 import { FullImageModal } from './FullImageModal';
@@ -278,12 +279,6 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
       };
     }, [onKeyDown]);
 
-    const placeholder = (size: number) => (
-      <span css={S.placeholder} data-testid="carousel-placeholder">
-        <Icon name="picture" size={size} color={theme.colors.white} />
-      </span>
-    );
-
     const fullHref = items[current]?.fullSrc ?? items[current]?.src;
 
     const controls = count > 1 && (showDots || showArrows) && (
@@ -358,7 +353,11 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
                     onError={() => markFailed(src)}
                   />
                 ) : (
-                  placeholder(16)
+                  <PicturePlaceholder
+                    iconSize={16}
+                    css={S.fill}
+                    data-testid="carousel-placeholder"
+                  />
                 )}
               </button>
             );
@@ -411,12 +410,24 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
                         onError={() => markFailed(item.src!)}
                       />
                     ) : (
-                      placeholder(24)
+                      <PicturePlaceholder
+                        iconSize={24}
+                        css={S.fill}
+                        data-testid="carousel-placeholder"
+                      />
                     )}
                   </div>
                 );
               })}
-              {count === 0 && <div css={S.slide}>{placeholder(24)}</div>}
+              {count === 0 && (
+                <div css={S.slide}>
+                  <PicturePlaceholder
+                    iconSize={24}
+                    css={S.fill}
+                    data-testid="carousel-placeholder"
+                  />
+                </div>
+              )}
             </div>
 
             {allowOpenFull && fullHref && openFullMode === 'modal' && (

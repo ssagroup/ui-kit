@@ -1,3 +1,4 @@
+import { act } from '@testing-library/react';
 import { screen } from '../../../customTest';
 import theme from '@themes/main';
 import Avatar from './Avatar';
@@ -151,6 +152,83 @@ describe('Avatar', () => {
       );
       const el = screen.getByTestId('avatar');
       expect(el).toHaveStyleRule('border', '1px solid #000');
+    });
+  });
+
+  describe('Broken image', () => {
+    /** Image objects created by the avatar, to fail their load by hand. */
+    let probes: HTMLImageElement[];
+    const OriginalImage = window.Image;
+
+    beforeEach(() => {
+      probes = [];
+      window.Image = class extends OriginalImage {
+        constructor() {
+          super();
+          probes.push(this);
+        }
+      } as typeof Image;
+    });
+
+    afterEach(() => {
+      window.Image = OriginalImage;
+    });
+
+    const failLoad = (src: string) =>
+      act(() => {
+        probes
+          .filter((probe) => probe.src.endsWith(src))
+          .forEach((probe) => probe.onerror?.(new Event('error')));
+      });
+
+    it('keeps the photo while it loads', () => {
+      render(<Avatar image="/missing.jpg" />);
+      expect(screen.getByTestId('avatar')).toHaveStyleRule(
+        'background',
+        'url(/missing.jpg) center/cover no-repeat',
+      );
+      expect(screen.getByTestId('avatar').querySelector('svg')).toBeNull();
+    });
+
+    it('falls back to the user icon when the image fails', () => {
+      render(<Avatar image="/missing.jpg" />);
+      failLoad('/missing.jpg');
+
+      const el = screen.getByTestId('avatar');
+      expect(el.querySelector('svg')).toBeInTheDocument();
+      expect(el).toHaveStyle({ background: theme.colors.greyFocused });
+    });
+
+    it('falls back to initials when text is set', () => {
+      render(<Avatar image="/missing.jpg" text="JD" color="purple" />);
+      failLoad('/missing.jpg');
+      expect(screen.getByText('JD')).toBeInTheDocument();
+    });
+
+    it('drops the photo border on fallback unless border is set', () => {
+      const { rerender } = render(<Avatar image="/missing.jpg" />);
+      failLoad('/missing.jpg');
+      expect(screen.getByTestId('avatar')).not.toHaveStyleRule(
+        'border',
+        expect.anything(),
+      );
+
+      rerender(<Avatar image="/missing.jpg" border />);
+      expect(screen.getByTestId('avatar')).toHaveStyleRule(
+        'border',
+        expect.stringContaining('1px solid'),
+      );
+    });
+
+    it('tries again when the image URL changes', () => {
+      const { rerender } = render(<Avatar image="/missing.jpg" />);
+      failLoad('/missing.jpg');
+      rerender(<Avatar image="/photo.jpg" />);
+
+      expect(screen.getByTestId('avatar')).toHaveStyleRule(
+        'background',
+        'url(/photo.jpg) center/cover no-repeat',
+      );
     });
   });
 });

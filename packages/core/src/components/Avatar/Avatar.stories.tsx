@@ -128,6 +128,26 @@ export const DefaultPlaceholder: Story = {
 };
 
 /**
+ * Story 3b: Image that fails to load.
+ */
+export const BrokenImage: Story = {
+  render: (args) => (
+    <div style={{ display: 'flex', gap: 16 }}>
+      <Avatar {...args} image="/missing-avatar.jpg" />
+      <Avatar {...args} image="/missing-avatar.jpg" text="JD" color="purple" />
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'When `image` fails to load (404, blocked URL), the avatar shows its placeholder instead of an empty circle: initials when `text` is set, the user icon otherwise.',
+      },
+    },
+  },
+};
+
+/**
  * Story 4: User-defined color and user-defined letter.
  */
 export const UserDefinedColorAndLetter: Story = {

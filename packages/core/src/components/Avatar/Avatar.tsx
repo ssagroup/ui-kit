@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { useTheme } from '@emotion/react';
 import { ColorsKeys } from '@global-types/emotion';
 import { MainSizes } from '@global-types/global';
@@ -37,10 +38,36 @@ const resolveThemeColor = (
 };
 
 /**
+ * Tells whether `src` failed to load. The photo is a CSS background, which has
+ * no error event, so the URL is loaded once more through an Image object
+ * (the browser serves it from cache) to catch a 404 or a blocked URL.
+ */
+const useImageFailed = (src: string | undefined) => {
+  const [failedSrc, setFailedSrc] = useState<string>();
+
+  useEffect(() => {
+    if (!src) return;
+    let active = true;
+    const probe = new Image();
+    probe.onerror = () => {
+      if (active) setFailedSrc(src);
+    };
+    probe.src = src;
+    return () => {
+      active = false;
+      probe.onerror = null;
+    };
+  }, [src]);
+
+  return src !== undefined && failedSrc === src;
+};
+
+/**
  * Avatar - Circular component for displaying user identity.
  *
  * Renders one of three visual states based on the supplied props:
  * 1. **Custom image** — when `image` is provided, displays the photo inside a circle.
+ *    If the image fails to load, the avatar falls back to the next state.
  * 2. **Colored placeholder** — when `color` and/or `text` are provided, renders a
  *    flat-color circle with up to two initials.
  * 3. **Default placeholder** — when no props are given, shows the standard user icon.
@@ -85,7 +112,9 @@ const Avatar = ({
 }: AvatarProps) => {
   const theme = useTheme();
   const sizePx = SIZE_MAP[size];
-  const shouldShowBorder = border ?? Boolean(image);
+  const imageFailed = useImageFailed(image || undefined);
+  // A failed photo shows the placeholder, so it takes the placeholder default.
+  const shouldShowBorder = border ?? (Boolean(image) && !imageFailed);
   const resolvedBorderColor =
     resolveThemeColor(borderColor ?? DEFAULT_BORDER_COLOR, theme.colors) ??
     theme.colors.blue;
@@ -98,7 +127,7 @@ const Avatar = ({
 
   // ── Scenario 3: custom profile image ──────────────────────────────────────
 
-  if (image) {
+  if (image && !imageFailed) {
     return (
       <AvatarContainer
         size={sizePx}

@@ -11,7 +11,8 @@ export enum AvatarSizes {
  * Props for the Avatar component.
  *
  * Display priority:
- * 1. `image` — renders the supplied URL as a circular photo.
+ * 1. `image` — renders the supplied URL as a circular photo. If it fails to
+ *    load, the avatar falls back to 2 or 3.
  * 2. `color` / `text` — renders a colored placeholder circle with up to two letters.
  * 3. No props (or only `size`) — renders the default user-icon placeholder.
  *
@@ -49,12 +50,15 @@ export interface AvatarProps {
   text?: string;
   /**
    * URL of the user's profile photo.
-   * When provided, the image is displayed instead of the placeholder.
+   * When provided, the image is displayed instead of the placeholder. If it
+   * fails to load (404, blocked URL), the placeholder shows instead: initials
+   * when `text` is set, the user icon otherwise.
    */
   image?: string;
   /**
    * Shows or hides the avatar border.
-   * Defaults to visible for image avatars and hidden otherwise.
+   * Defaults to visible for image avatars and hidden otherwise, including an
+   * image avatar whose image failed to load.
    */
   border?: boolean;
   /**
