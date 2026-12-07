@@ -232,7 +232,7 @@ export interface TypeaheadProps {
    * Allow adding custom values not in the options list.
    * When true, the current input is shown as the first dropdown option (highlighted)
    * and can be selected or added with Enter.
-   * @default true
+   * @default false
    */
   allowCustomValues?: boolean;
 

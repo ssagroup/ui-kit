@@ -1,279 +1,64 @@
-import { Meta, Canvas, Controls, Stories } from '@storybook/addon-docs/blocks';
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
 import * as TypeaheadStories from './Typeahead.stories';
+import { DOCUMENTED_TYPEAHEAD_PROPS } from './Typeahead.stories';
 
 <Meta of={TypeaheadStories} />
 
 # Typeahead
 
-## Default Usage
-
-The Typeahead component provides an advanced autocomplete search interface with dropdown functionality. It supports both single and multiple selections, filtering, custom rendering, and integrates seamlessly with React Hook Form for validation and form management:
+A search-as-you-type select for one or several values. It filters options as the user types, supports groups, icons and avatars, and works with React Hook Form.
 
 ```tsx
 import { Typeahead, TypeaheadOption } from '@ssa-ui-kit/core';
-import { useForm, FormProvider } from 'react-hook-form';
+import { FormProvider, useForm } from 'react-hook-form';
 
-function BasicTypeahead() {
-  const useFormResult = useForm();
-  const { handleSubmit } = useFormResult;
-
-  const options = [
-    { id: 1, label: 'JavaScript' },
-    { id: 2, label: 'TypeScript' },
-    { id: 3, label: 'Python' },
-    { id: 4, label: 'Java' },
-    { id: 5, label: 'C#' },
-  ];
-
-  const onSubmit = (data: any) => {
-    console.log('Selected:', data);
-  };
-
+const LanguageField = () => {
+  const form = useForm();
   return (
-    <FormProvider {...useFormResult}>
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <Typeahead
-          name="language"
-          label="Programming Language"
-          placeholder="Select a language"
-          helperText="Choose your preferred programming language">
-          {options.map((option) => (
-            <TypeaheadOption
-              key={option.id}
-              value={option.id}
-              label={option.label}>
-              {option.label}
-            </TypeaheadOption>
-          ))}
-        </Typeahead>
-      </form>
-    </FormProvider>
-  );
-}
-```
-
-## Features
-
-### Single Selection
-
-Basic single-value selection with search functionality:
-
-```tsx
-function SingleSelection() {
-  const useFormResult = useForm();
-
-  const countries = [
-    { id: 'us', label: 'United States' },
-    { id: 'ca', label: 'Canada' },
-    { id: 'uk', label: 'United Kingdom' },
-    { id: 'de', label: 'Germany' },
-    { id: 'fr', label: 'France' },
-    { id: 'jp', label: 'Japan' },
-  ];
-
-  return (
-    <FormProvider {...useFormResult}>
+    <FormProvider {...form}>
       <Typeahead
-        name="country"
-        label="Country"
-        placeholder="Search and select a country"
-        defaultValue={[countries[0].id]}
-        filterOptions={true}
-        helperText="Start typing to filter options">
-        {countries.map((country) => (
-          <TypeaheadOption
-            key={country.id}
-            value={country.id}
-            label={country.label}>
-            {country.label}
+        name="language"
+        label="Language"
+        validationSchema={{ required: 'Language is required' }}>
+        {languages.map(({ id, name }) => (
+          <TypeaheadOption key={id} value={id} label={name}>
+            {name}
           </TypeaheadOption>
         ))}
       </Typeahead>
     </FormProvider>
   );
-}
+};
 ```
 
-### Multiple Selection
+<Canvas of={TypeaheadStories.Default} />
+<Controls of={TypeaheadStories.Default} include={DOCUMENTED_TYPEAHEAD_PROPS} />
 
-Allow users to select multiple options:
+## Selection modes
 
-```tsx
-function MultipleSelection() {
-  const useFormResult = useForm();
+- **Single** (default): one value, shown as text in the input.
+- `isMultiple`: several values, shown as removable chips. The field grows onto new lines as chips are added, and the `×` at the end clears them all.
+- `singleLine` (with `isMultiple`): the field never grows. It shows the chips that fit, then a `+N` counter for the rest. Chips are truncated and show their full label in a tooltip.
+- The value is always an array, also in single mode: `['en']`, not `'en'`.
 
-  const skills = [
-    { id: 1, label: 'React' },
-    { id: 2, label: 'Vue.js' },
-    { id: 3, label: 'Angular' },
-    { id: 4, label: 'Node.js' },
-    { id: 5, label: 'Express' },
-    { id: 6, label: 'MongoDB' },
-    { id: 7, label: 'PostgreSQL' },
-    { id: 8, label: 'Docker' },
-  ];
+<Canvas of={TypeaheadStories.SelectionModes} />
 
-  return (
-    <FormProvider {...useFormResult}>
-      <Typeahead
-        name="skills"
-        label="Technical Skills"
-        placeholder="Select multiple skills"
-        isMultiple={true}
-        defaultValue={[skills[0].id, skills[3].id]}
-        filterOptions={true}
-        helperText="You can select multiple skills"
-        onClearAll={() => console.log('All selections cleared')}
-        onRemoveSelectedClick={(value) => console.log('Removed:', value)}>
-        {skills.map((skill) => (
-          <TypeaheadOption key={skill.id} value={skill.id} label={skill.label}>
-            {skill.label}
-          </TypeaheadOption>
-        ))}
-      </Typeahead>
-    </FormProvider>
-  );
-}
-```
+## Option content
 
-### Custom Option Rendering
+- Each option is a `TypeaheadOption` with a `value` and a `label`. Its children are what the list shows.
+- `renderOption({ value, input, label })` renders each option instead. `highlightInputMatch(label, input)` bolds the typed match.
+- Put a `TypeaheadItemIcon` in the option for an icon, or pass `avatar` to `TypeaheadOption` for an avatar. Chips show the same icon or avatar.
+- `startIcon` adds an icon at the start of the field.
+- With no options, the open list shows an empty message.
 
-Enhance options with icons, highlighting, and custom layouts:
+<Canvas of={TypeaheadStories.OptionContent} />
 
-```tsx
-import { Icon } from '@ssa/ui-kit';
+## Groups
 
-function CustomOptionRendering() {
-  const useFormResult = useForm();
-
-  const tools = [
-    {
-      id: 1,
-      label: 'Settings',
-      iconName: 'cogwheel',
-      description: 'Configure application settings',
-    },
-    {
-      id: 2,
-      label: 'Users',
-      iconName: 'user',
-      description: 'Manage user accounts',
-    },
-    {
-      id: 3,
-      label: 'Notifications',
-      iconName: 'notification',
-      description: 'Setup alerts and notifications',
-    },
-    {
-      id: 4,
-      label: 'Reports',
-      iconName: 'chart',
-      description: 'View analytics and reports',
-    },
-    {
-      id: 5,
-      label: 'Security',
-      iconName: 'lock',
-      description: 'Security and permissions',
-    },
-  ];
-
-  const highlightMatch = (text: string, input: string) => {
-    if (!input) return text;
-
-    const parts = text.split(new RegExp(`(${input})`, 'gi'));
-    return parts.map((part, index) =>
-      part.toLowerCase() === input.toLowerCase() ? (
-        <strong key={index} style={{ background: '#ffeb3b' }}>
-          {part}
-        </strong>
-      ) : (
-        part
-      ),
-    );
-  };
-
-  return (
-    <FormProvider {...useFormResult}>
-      <Typeahead
-        name="tools"
-        label="Admin Tools"
-        placeholder="Search tools"
-        filterOptions={true}
-        width={400}
-        renderOption={({ label, input, value }) => {
-          const tool = tools.find((t) => t.id === Number(value));
-          return (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <Icon name={tool?.iconName} size={18} />
-              <div>
-                <div style={{ fontWeight: 600 }}>
-                  {highlightMatch(label, input)}
-                </div>
-                <div style={{ fontSize: '12px', color: '#666' }}>
-                  {tool?.description}
-                </div>
-              </div>
-            </div>
-          );
-        }}>
-        {tools.map((tool) => (
-          <TypeaheadOption key={tool.id} value={tool.id} label={tool.label}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <Icon name={tool.iconName} size={18} />
-              <div>
-                <div style={{ fontWeight: 600 }}>{tool.label}</div>
-                <div style={{ fontSize: '12px', color: '#666' }}>
-                  {tool.description}
-                </div>
-              </div>
-            </div>
-          </TypeaheadOption>
-        ))}
-      </Typeahead>
-    </FormProvider>
-  );
-}
-```
-
-### Groups
-
-Wrap options in `TypeaheadOptionGroup` to show them under a title. Typing
-filters the options inside each group, and a group with no matching option is
-hidden together with its title. Titles are not selectable and arrow keys skip
-them.
-
-```tsx
-import {
-  Typeahead,
-  TypeaheadOption,
-  TypeaheadOptionGroup,
-} from '@ssa-ui-kit/core';
-
-<Typeahead name="ingredients" label="Ingredients" isMultiple>
-  <TypeaheadOptionGroup label="Fruits">
-    <TypeaheadOption value="apple" label="Apple">
-      Apple
-    </TypeaheadOption>
-    <TypeaheadOption value="banana" label="Banana">
-      Banana
-    </TypeaheadOption>
-  </TypeaheadOptionGroup>
-  <TypeaheadOptionGroup label="Vegetables">
-    <TypeaheadOption value="carrot" label="Carrot">
-      Carrot
-    </TypeaheadOption>
-  </TypeaheadOptionGroup>
-</Typeahead>;
-```
-
-### Search by group title
-
-Set `searchByGroup` to match the input against group titles as well. A group
-whose title matches is shown with all of its options; other groups are still
-filtered by option label. It is off by default. A title that is not a string
-or number (an icon plus text, say) is matched through the group's `textValue`.
+- Wrap options in `TypeaheadOptionGroup` to show them under a title. Titles are not selectable and arrow keys skip them.
+- Typing filters the options inside each group. A group with no match is hidden with its title.
+- `searchByGroup` (off by default) also matches group titles: a group whose title matches is shown with all its options.
+- A title that is not a string or number (an icon plus text) is matched through the group's `textValue`.
 
 ```tsx
 <Typeahead name="ingredients" label="Ingredients" isMultiple searchByGroup>
@@ -296,103 +81,54 @@ or number (an icon plus text, say) is matched through the group's `textValue`.
 </Typeahead>
 ```
 
-Typing `veg` shows the whole Vegetables group; typing `app` shows only Apple.
+<Canvas of={TypeaheadStories.Groups} />
 
-### Required
+## Label
 
-`required` shows a red `*` after the `label` and sets `aria-required` on the search input. The `*` is decorative (`aria-hidden`), so the accessible name stays the label text. `required` does not validate: keep the rule in `validationSchema`.
+- `label` sits above the field and names the combobox. `helperText` sits below it and is replaced by the error message when there is one.
+- `required` shows a red `*` after the label and sets `aria-required`. The `*` is decorative (`aria-hidden`). `required` does not validate: keep the rule in `validationSchema`.
+- `labelBadge` (`{ text, color }`) shows a badge after the label and is announced as the field's description. It needs a `label`.
+- Without a label, give the field a `placeholder` that says what to pick.
 
-```tsx
-<Typeahead
-  name="language"
-  label="Language"
-  required
-  validationSchema={{ required: 'Language is required' }}>
-  <TypeaheadOption value="en" label="English">
-    English
-  </TypeaheadOption>
-</Typeahead>
-```
+<Canvas of={TypeaheadStories.Label} />
 
-### Event Handling
+## Behaviour
 
-Handle various events and user interactions:
+- `autoSelect` (default `true`): typing an option's exact text selects it. Set `false` to select only on click or Enter.
+- `filterOptions` (default `true`): typing filters the list. Set `false` to keep every option, e.g. when the consumer filters on the server.
+- `allowCustomValues` (default `false`): the typed text is offered as the first option and is added with Enter. Custom values are stored as typed and shown as blue chips.
 
-```tsx
-function EventHandling() {
-  const useFormResult = useForm();
-  const [selectedItems, setSelectedItems] = useState([]);
-  const [isEmpty, setIsEmpty] = useState(true);
+<Canvas of={TypeaheadStories.Behaviour} />
 
-  const categories = [
-    { id: 'web', label: 'Web Development' },
-    { id: 'mobile', label: 'Mobile Development' },
-    { id: 'desktop', label: 'Desktop Applications' },
-    { id: 'ai', label: 'Artificial Intelligence' },
-    { id: 'cloud', label: 'Cloud Computing' },
-  ];
+## States
 
-  const handleChange = (value: any, isSelected: boolean) => {
-    console.log(`Item ${value} ${isSelected ? 'selected' : 'deselected'}`);
+- `success` paints the border and helper text green.
+- `error` (a React Hook Form `FieldError`) paints them red and shows its message. Inside a form, a failed `validationSchema` rule does the same on its own.
+- `disabled` greys the field out and blocks opening and removing chips.
+- `isOpen` holds the list open, e.g. for a screenshot or a guided tour.
 
-    if (isSelected) {
-      setSelectedItems((prev) => [...prev, value]);
-    } else {
-      setSelectedItems((prev) => prev.filter((item) => item !== value));
-    }
-  };
+<Canvas of={TypeaheadStories.States} />
 
-  const handleClearAll = () => {
-    console.log('All items cleared');
-    setSelectedItems([]);
-  };
+## Controlled and form
 
-  const handleRemoveItem = (value: any) => {
-    console.log('Removed item:', value);
-    setSelectedItems((prev) => prev.filter((item) => item !== value));
-  };
+- **Uncontrolled**: `defaultValue` sets the first selection.
+- **Controlled**: pass `value` and update it in `onChange(value, isSelected)`. Also handle `onClearAll`, which the `×` button calls.
+- **React Hook Form**: inside a `FormProvider`, the value is the form field `name`. `setValue(name, [...])` updates the field, and `validationSchema` holds the rules.
+- `onRemoveSelectedClick(value)` fires when a chip's `×` is clicked. `onEmptyChange(isEmpty)` fires when the selection becomes empty or non-empty.
+- Options can change at any time, e.g. after a fetch.
 
-  return (
-    <FormProvider {...useFormResult}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-        <Typeahead
-          name="categories"
-          label="Development Categories"
-          placeholder="Select categories"
-          isMultiple={true}
-          value={selectedItems}
-          onChange={handleChange}
-          onClearAll={handleClearAll}
-          onRemoveSelectedClick={handleRemoveItem}
-          onEmptyChange={setIsEmpty}
-          helperText={`${selectedItems.length} categories selected`}>
-          {categories.map((category) => (
-            <TypeaheadOption
-              key={category.id}
-              value={category.id}
-              label={category.label}>
-              {category.label}
-            </TypeaheadOption>
-          ))}
-        </Typeahead>
+<Canvas of={TypeaheadStories.ControlledAndForm} />
 
-        <div
-          style={{
-            padding: '12px',
-            background: '#f5f5f5',
-            borderRadius: '4px',
-          }}>
-          <h4>Event Log:</h4>
-          <p>Selected items: {JSON.stringify(selectedItems)}</p>
-          <p>Is empty: {isEmpty ? 'Yes' : 'No'}</p>
-        </div>
-      </div>
-    </FormProvider>
-  );
-}
-```
+## Example with content
 
-<Canvas />
-<Controls />
+The typeahead in real layouts: a modal with avatar options, a profile form with grouped skills, and a single-line filter bar above a list. Skeletons stand in for the content around it.
 
-<Stories includePrimary={false} />
+<Canvas of={TypeaheadStories.ExamplesWithContent} />
+
+## Accessibility
+
+- The field has `role="combobox"`, named by `label` through `aria-labelledby`, and controls the options list.
+- Keyboard: type to filter, `ArrowDown` / `ArrowUp` move through options (skipping group titles and disabled options), `Enter` selects the active option.
+- The error or helper text is announced through a `role="status"` region.
+- The `+N` counter is labelled "N more selected". Chips hidden behind it are `aria-hidden`.
+- Without a `label`, the combobox has no name. Pass one, even if you hide it visually.

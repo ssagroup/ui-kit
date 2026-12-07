@@ -110,7 +110,7 @@ export const useVisibleCount = ({
         return;
       }
       const available = rowAndInput - SINGLE_LINE_INPUT_MIN_WIDTH;
-      // The counter grows past a circle at "99+", so use its real width once
+      // The "+N" counter grows past a circle at two digits, so use its real width once
       // it is on screen.
       const counter = row.querySelector(':scope > [data-typeahead-counter]');
       setVisibleCount(

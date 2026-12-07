@@ -1,20 +1,33 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import {
   FieldError,
   FieldValues,
   FormProvider,
-  SubmitHandler,
   useForm,
 } from 'react-hook-form';
 import { useTheme } from '@emotion/react';
-import { css } from '@emotion/css';
 import type { Meta, StoryObj } from '@storybook/react-webpack5';
+import {
+  Caption,
+  Panel,
+  PanelGrid,
+  PanelRow,
+  Stack,
+  storyCanvas,
+} from '@storybook-layout';
+
 import Avatar, { AvatarSizes } from '@components/Avatar';
+import Button from '@components/Button';
 import Icon from '@components/Icon';
 import { IconProps } from '@components/Icon/types';
-import Button from '@components/Button';
-import Wrapper from '@components/Wrapper';
+import {
+  SkeletonForm,
+  SkeletonGroup,
+  SkeletonListItem,
+  SkeletonText,
+} from '@components/Skeleton';
 import { getStorybookAvatar } from '@storybook-assets/avatars';
+
 import { Typeahead } from '.';
 import { TypeaheadProps, TypeaheadValue } from './types';
 import { highlightInputMatch } from './utils';
@@ -23,6 +36,25 @@ import {
   TypeaheadOption,
   TypeaheadOptionGroup,
 } from './components';
+
+/** Props shown in the controls tables of the stories and the docs page. */
+export const DOCUMENTED_TYPEAHEAD_PROPS = [
+  'isMultiple',
+  'singleLine',
+  'label',
+  'placeholder',
+  'helperText',
+  'required',
+  'width',
+  'disabled',
+  'success',
+  'filterOptions',
+  'autoSelect',
+  'allowCustomValues',
+  'searchByGroup',
+];
+
+// ─── Data ─────────────────────────────────────────────────────────────────────
 
 const items = [
   { id: 1, value: 'First' },
@@ -33,702 +65,21 @@ const items = [
   { id: 6, value: 'Sixth' },
 ];
 
-export default {
-  title: 'Components/Typeahead',
-  component: Typeahead,
-  argTypes: {
-    onChange: {
-      control: {
-        disable: true,
-      },
-    },
-    className: {
-      description: 'Used in order to overwrite the default style',
-      table: {
-        type: {
-          summary: 'StyledComponent',
-        },
-      },
-      control: {
-        disable: true,
-      },
-    },
-  },
-  parameters: {
-    docs: {
-      source: {
-        type: 'code',
-      },
-    },
-  },
-  decorators: [
-    (Story, { args }) => {
-      return <div style={{ paddingBottom: 200 }}>{Story({ ...args })}</div>;
-    },
-  ],
-} as Meta<typeof Typeahead>;
-
-export const Basic: StoryObj = (args: TypeaheadProps) => {
-  const useFormResult = useForm<FieldValues>();
-  const { handleSubmit } = useFormResult;
-  const onSubmit: SubmitHandler<FieldValues> = (data) => console.log(data);
-  return (
-    <FormProvider {...useFormResult}>
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <Typeahead
-          defaultValue={[items[2].id]}
-          disabled={args.disabled}
-          onEmptyChange={(isEmpty) => {
-            console.log('>>>onEmptyChange event', isEmpty);
-          }}
-          name={'typeahead-dropdown'}
-          label="Label"
-          helperText="Helper Text"
-          renderOption={({ label, input }) =>
-            highlightInputMatch(label, input)
-          }>
-          {items.map(({ label, value, id }) => (
-            <TypeaheadOption key={id} value={id} label={label || value}>
-              {label || value}
-            </TypeaheadOption>
-          ))}
-        </Typeahead>
-        <Button type="submit" css={{ marginTop: 5 }}>
-          Submit
-        </Button>
-      </form>
-    </FormProvider>
-  );
-};
-
-Basic.args = { disabled: false };
-
-export const AutoSelectDisabled: StoryObj = (args: TypeaheadProps) => {
-  const useFormResult = useForm<FieldValues>();
-  const { handleSubmit } = useFormResult;
-  const onSubmit: SubmitHandler<FieldValues> = (data) => console.log(data);
-  return (
-    <FormProvider {...useFormResult}>
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <Wrapper
-          css={{ flexDirection: 'column', alignItems: 'flex-start', gap: 10 }}>
-          <Typeahead
-            disabled={args.disabled}
-            onEmptyChange={(isEmpty) => {
-              console.log('>>>onEmptyChange event', isEmpty);
-            }}
-            name={'typeahead-autoselect-disabled'}
-            label="AutoSelect disabled (single)"
-            helperText='Type exact option text (e.g. "First") and it should NOT auto-select'
-            autoSelect={false}
-            renderOption={({ label, input }) =>
-              highlightInputMatch(label, input)
-            }>
-            {items.map(({ label, value, id }) => (
-              <TypeaheadOption key={id} value={id} label={label || value}>
-                {label || value}
-              </TypeaheadOption>
-            ))}
-          </Typeahead>
-          <Typeahead
-            disabled={args.disabled}
-            isMultiple
-            defaultValue={[items[1].id]}
-            onEmptyChange={(isEmpty) => {
-              console.log('>>>onEmptyChange event (multiple)', isEmpty);
-            }}
-            name={'typeahead-autoselect-disabled-multiple'}
-            label="AutoSelect disabled (multiple)"
-            helperText="In multiple mode, typing exact text should also NOT auto-select"
-            autoSelect={false}
-            renderOption={({ label, input }) =>
-              highlightInputMatch(label, input)
-            }>
-            {items.map(({ label, value, id }) => (
-              <TypeaheadOption key={id} value={id} label={label || value}>
-                {label || value}
-              </TypeaheadOption>
-            ))}
-          </Typeahead>
-        </Wrapper>
-        <Button type="submit" css={{ marginTop: 5 }}>
-          Submit
-        </Button>
-      </form>
-    </FormProvider>
-  );
-};
-
-AutoSelectDisabled.args = { disabled: false };
-
-export const Multiple: StoryObj = (args: TypeaheadProps) => {
-  const useFormResult = useForm<FieldValues>();
-  const {
-    handleSubmit,
-    setError,
-    clearErrors,
-    watch,
-    formState: { isDirty },
-  } = useFormResult;
-  const fieldName = 'typeahead-dropdown';
-
-  const onSubmit: SubmitHandler<FieldValues> = (data) => console.log(data);
-  const fieldWatch = watch(fieldName);
-  useEffect(() => {
-    if (isDirty) {
-      if (Array.isArray(fieldWatch) && !fieldWatch.length) {
-        setError(fieldName, {
-          message: 'Required field',
-          type: 'required',
-        });
-      } else {
-        clearErrors(fieldName);
-      }
-    }
-  }, [fieldWatch, isDirty]);
-
-  return (
-    <FormProvider {...useFormResult}>
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <Typeahead
-          defaultValue={[items[2].id, items[1].id]}
-          isMultiple
-          disabled={args.disabled}
-          onEmptyChange={(isEmpty) => {
-            console.log('>>>onEmptyChange event', isEmpty);
-          }}
-          label="Label"
-          helperText="Helper Text"
-          validationSchema={{
-            required: 'Required',
-          }}
-          name={fieldName}
-          renderOption={({ label, input }) =>
-            highlightInputMatch(label, input)
-          }>
-          {items.map(({ label, value, id }) => (
-            <TypeaheadOption key={id} value={id} label={label || value}>
-              {label || value}
-            </TypeaheadOption>
-          ))}
-        </Typeahead>
-        <Button type="submit" css={{ marginTop: 5 }}>
-          Submit
-        </Button>
-      </form>
-    </FormProvider>
-  );
-};
-
-Multiple.args = { disabled: false };
-
-const imageItems = [
-  { id: 1, label: 'First', value: 1, iconName: 'cogwheel' },
-  { id: 2, label: 'Second', value: 2, iconName: 'information' },
-  { id: 3, label: 'Third', value: 3, iconName: 'notification' },
-  { id: 4, label: 'Fourth', value: 4, iconName: 'roles' },
-  { id: 5, label: 'Fifth', value: 5, iconName: 'settings' },
-  { id: 6, label: 'Sixth', value: 6, iconName: 'user' },
-];
-
-const getIconNameByValue = (value: number) =>
-  (imageItems.find((item) => item.value === value)?.iconName ||
-    'user') as IconProps['name'];
-
-const managerOptions = [
-  {
-    id: '1',
-    name: 'John Doe',
-    avatar: getStorybookAvatar(0),
-  },
-  {
-    id: '2',
-    name: 'Jane Smith',
-    avatar: getStorybookAvatar(1),
-  },
-  {
-    id: '3',
-    name: 'Bob Johnson',
-    avatar: getStorybookAvatar(2),
-  },
-  {
-    id: '4',
-    name: 'Alice Williams',
-    avatar: getStorybookAvatar(3),
-  },
+const iconItems = [
+  { id: 1, label: 'Settings', iconName: 'cogwheel' },
+  { id: 2, label: 'Information', iconName: 'information' },
+  { id: 3, label: 'Notifications', iconName: 'notification' },
+  { id: 4, label: 'Roles', iconName: 'roles' },
+  { id: 5, label: 'Preferences', iconName: 'settings' },
+  { id: 6, label: 'Profile', iconName: 'user' },
 ] as const;
 
-export const WithImageAndStartIcon: StoryObj = (args: TypeaheadProps) => {
-  const useFormResult = useForm<FieldValues>();
-  return (
-    <FormProvider {...useFormResult}>
-      <Typeahead
-        defaultValue={[imageItems[2].id, imageItems[1].id]}
-        isMultiple
-        disabled={args.disabled}
-        name={'typeahead-dropdown'}
-        label="Label"
-        startIcon={<Icon name="user" size={16} />}
-        startIconClassName={css`
-          position: absolute;
-          left: 14px;
-        `}
-        css={{
-          width: 500,
-          paddingLeft: 38,
-        }}
-        renderOption={({ label, input, value }) => (
-          <React.Fragment>
-            <TypeaheadItemIcon
-              name={getIconNameByValue(Number(value))}
-              size={18}
-            />
-            {highlightInputMatch(label, input)}
-          </React.Fragment>
-        )}>
-        {imageItems.map(({ label, value, id, iconName }) => (
-          <TypeaheadOption key={id} value={id} label={label || value}>
-            <TypeaheadItemIcon name={iconName as IconProps['name']} size={18} />
-            {label || value}
-          </TypeaheadOption>
-        ))}
-      </Typeahead>
-    </FormProvider>
-  );
-};
-
-WithImageAndStartIcon.args = { disabled: false };
-
-export const WithAvatars: StoryObj = (args: TypeaheadProps) => {
-  const useFormResult = useForm<FieldValues>();
-  return (
-    <FormProvider {...useFormResult}>
-      <Typeahead
-        css={{ width: 420 }}
-        defaultValue={[managerOptions[0].id, managerOptions[2].id]}
-        isMultiple
-        disabled={args.disabled}
-        name="typeahead-managers"
-        label="Select managers"
-        placeholder="Select managers..."
-        renderOption={({ label, input }) => highlightInputMatch(label, input)}
-        {...args}>
-        {managerOptions.map(({ id, name, avatar }) => (
-          <TypeaheadOption
-            key={id}
-            value={id}
-            label={name}
-            avatar={<Avatar size={AvatarSizes.small} image={avatar} />}>
-            {name}
-          </TypeaheadOption>
-        ))}
-      </Typeahead>
-    </FormProvider>
-  );
-};
-
-WithAvatars.args = { disabled: false };
-
-const mockError: FieldError = {
-  type: 'required',
-  message: 'Required field',
-};
-
-export const WithError: StoryObj = (args: TypeaheadProps) => {
-  const fieldName = 'typeahead-dropdown';
-  const useFormResult = useForm<FieldValues>();
-  const { setError } = useFormResult;
-
-  useEffect(() => {
-    setError(fieldName, mockError);
-  }, []);
-
-  return (
-    <FormProvider {...useFormResult}>
-      <Typeahead
-        defaultValue={[]}
-        disabled={args.disabled}
-        name={fieldName}
-        label="Label"
-        validationSchema={{
-          required: mockError.message,
-        }}
-        renderOption={({ label, input }) => highlightInputMatch(label, input)}>
-        {items.map(({ label, value, id }) => (
-          <TypeaheadOption key={id} value={id} label={label || value}>
-            {label || value}
-          </TypeaheadOption>
-        ))}
-      </Typeahead>
-    </FormProvider>
-  );
-};
-
-WithError.args = { disabled: false };
-
-export const WithSuccess: StoryObj = (args: TypeaheadProps) => {
-  const useFormResult = useForm<FieldValues>();
-  return (
-    <FormProvider {...useFormResult}>
-      <Typeahead
-        defaultValue={[items[2].id]}
-        disabled={args.disabled}
-        name={'typeahead-dropdown'}
-        label="Label"
-        validationSchema={{
-          required: 'Required',
-        }}
-        success
-        helperText="Helper text"
-        renderOption={({ label, input }) => highlightInputMatch(label, input)}>
-        {items.map(({ label, value, id }) => (
-          <TypeaheadOption key={id} value={id} label={label || value}>
-            {label || value}
-          </TypeaheadOption>
-        ))}
-      </Typeahead>
-    </FormProvider>
-  );
-};
-
-WithSuccess.args = { disabled: false };
-
-export const Opened: StoryObj = (args: TypeaheadProps) => {
-  const useFormResult = useForm<FieldValues>();
-  return (
-    <FormProvider {...useFormResult}>
-      <Typeahead
-        disabled={args.disabled}
-        name={'typeahead-dropdown'}
-        label="Label"
-        isOpen
-        renderOption={({ label, input }) => highlightInputMatch(label, input)}>
-        {items.map(({ label, value, id }) => (
-          <TypeaheadOption key={id} value={id} label={label || value}>
-            {label || value}
-          </TypeaheadOption>
-        ))}
-      </Typeahead>
-    </FormProvider>
-  );
-};
-
-Opened.args = { disabled: false };
-
-export const DynamicallyChangedItems = (args: TypeaheadProps) => {
-  const [localItems, setLocalItems] = useState(items);
-
-  const handleUpdate = () => {
-    setLocalItems((state) => [
-      ...state,
-      {
-        id: state[state.length - 1].id + 1,
-        label: `New item #${state[state.length - 1].id + 1}`,
-        value: state[state.length - 1].id + 1,
-      },
-    ]);
-  };
-
-  const useFormResult = useForm<FieldValues>();
-  const { handleSubmit } = useFormResult;
-  const onSubmit: SubmitHandler<FieldValues> = (data) => console.log(data);
-  return (
-    <FormProvider {...useFormResult}>
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <Wrapper
-          css={{ flexDirection: 'column', alignItems: 'flex-start', gap: 10 }}>
-          <Typeahead
-            defaultValue={[localItems[2].id]}
-            isMultiple
-            name={'typeahead-dropdown'}
-            label="Label"
-            validationSchema={{
-              required: 'Required',
-            }}
-            renderOption={({ label, input }) =>
-              highlightInputMatch(label, input)
-            }
-            {...args}>
-            {localItems.map(({ label, value, id }) => (
-              <TypeaheadOption key={id} value={id} label={label || value}>
-                {label || value}
-              </TypeaheadOption>
-            ))}
-          </Typeahead>
-          <Button variant="primary" onClick={handleUpdate}>
-            Update items
-          </Button>
-          <Button type="submit" variant="primary">
-            Submit
-          </Button>
-        </Wrapper>
-      </form>
-    </FormProvider>
-  );
-};
-
-DynamicallyChangedItems.args = { disabled: false };
-
-export const DynamicallyChangedSelectedItems = (args: TypeaheadProps) => {
-  const selectedItemIndex = useRef(0);
-  const [selectedItems, setSelectedItems] = useState([items[0].id]);
-
-  const handleUpdate = () => {
-    const newSelectedIndex =
-      selectedItemIndex.current + 1 >= items.length
-        ? 0
-        : selectedItemIndex.current + 1;
-    selectedItemIndex.current = newSelectedIndex;
-    setSelectedItems(() => {
-      return newSelectedIndex === items.length - 1
-        ? []
-        : [items[selectedItemIndex.current].id];
-    });
-  };
-
-  const handleOnChange = (
-    selectedItem: TypeaheadValue,
-    isSelected: boolean,
-  ) => {
-    if (isSelected) {
-      setSelectedItems((prev) => [...prev, Number(selectedItem)]);
-    } else {
-      setSelectedItems((prev) => prev.filter((item) => item !== selectedItem));
-    }
-  };
-
-  const useFormResult = useForm<FieldValues>();
-  const { handleSubmit } = useFormResult;
-  const onSubmit: SubmitHandler<FieldValues> = (data) => console.log(data);
-  return (
-    <FormProvider {...useFormResult}>
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <Wrapper
-          css={{ flexDirection: 'column', alignItems: 'flex-start', gap: 10 }}>
-          <Typeahead
-            value={selectedItems}
-            isMultiple
-            name={'typeahead-dropdown'}
-            label="Label"
-            onChange={handleOnChange}
-            validationSchema={{
-              required: 'Required',
-            }}
-            onClearAll={() => {
-              console.log('>>>onClearAll event');
-              setSelectedItems([]);
-            }}
-            onRemoveSelectedClick={(selectedItem) => {
-              console.log('>>>onRemoveSelectedClick event', selectedItem);
-            }}
-            onEmptyChange={(isEmpty) => {
-              console.log('>>>onEmptyChange event', isEmpty);
-            }}
-            renderOption={({ label, input }) =>
-              highlightInputMatch(label, input)
-            }
-            {...args}>
-            {items.map(({ label, value, id }) => (
-              <TypeaheadOption key={id} value={id} label={label || value}>
-                {label || value}
-              </TypeaheadOption>
-            ))}
-          </Typeahead>
-          <Button variant="primary" onClick={handleUpdate}>
-            Update selected items
-          </Button>
-          <Button type="submit" variant="primary">
-            Submit
-          </Button>
-        </Wrapper>
-      </form>
-    </FormProvider>
-  );
-};
-
-DynamicallyChangedSelectedItems.args = { disabled: false };
-
-export const WithFormState = (args: TypeaheadProps) => {
-  const selectedItemIndex = useRef(0);
-
-  const fieldName = 'typeahead-dropdown';
-  const useFormResult = useForm<FieldValues>({
-    defaultValues: { [fieldName]: [items[0].id] },
-  });
-  const { handleSubmit } = useFormResult;
-  const onSubmit: SubmitHandler<FieldValues> = (data) => console.log(data);
-
-  const handleUpdate = () => {
-    const newSelectedIndex =
-      selectedItemIndex.current + 1 >= items.length
-        ? 0
-        : selectedItemIndex.current + 1;
-    selectedItemIndex.current = newSelectedIndex;
-    useFormResult.setValue(
-      fieldName,
-      newSelectedIndex === items.length - 1
-        ? []
-        : [items[selectedItemIndex.current].id],
-      { shouldValidate: true },
-    );
-  };
-
-  return (
-    <FormProvider {...useFormResult}>
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <Wrapper
-          css={{ flexDirection: 'column', alignItems: 'flex-start', gap: 10 }}>
-          <Typeahead
-            isMultiple
-            name={fieldName}
-            label="Label"
-            validationSchema={{
-              required: 'Required',
-            }}
-            onRemoveSelectedClick={(selectedItem) => {
-              console.log('>>>onRemoveSelectedClick event', selectedItem);
-            }}
-            onEmptyChange={(isEmpty) => {
-              console.log('>>>onEmptyChange event', isEmpty);
-            }}
-            renderOption={({ label, input }) =>
-              highlightInputMatch(label, input)
-            }
-            {...args}>
-            {items.map(({ label, value, id }) => (
-              <TypeaheadOption key={id} value={id} label={label || value}>
-                {label || value}
-              </TypeaheadOption>
-            ))}
-          </Typeahead>
-          <Button variant="primary" onClick={handleUpdate}>
-            Update selected items
-          </Button>
-          <Button type="submit" variant="primary">
-            Submit
-          </Button>
-        </Wrapper>
-      </form>
-    </FormProvider>
-  );
-};
-
-WithFormState.args = { disabled: false };
-
-export const Disabled: StoryObj = (args: TypeaheadProps) => {
-  const theme = useTheme();
-  const useFormResult = useForm<FieldValues>();
-  return (
-    <FormProvider {...useFormResult}>
-      <Typeahead
-        defaultValue={[items[2].id, items[1].id]}
-        isMultiple
-        disabled={args.disabled}
-        name={'typeahead-dropdown'}
-        label="Label"
-        startIcon={<Icon name="user" size={16} color={theme.colors.grey} />}
-        css={{
-          width: 500,
-        }}
-        helperText="Helper text"
-        renderOption={({ label, input, value }) => (
-          <React.Fragment>
-            <TypeaheadItemIcon
-              name={getIconNameByValue(Number(value))}
-              color={args.disabled ? theme.colors.grey : '#000'}
-              size={18}
-            />
-            {highlightInputMatch(label, input)}
-          </React.Fragment>
-        )}>
-        {imageItems.map(({ label, value, id, iconName }) => (
-          <TypeaheadOption key={id} value={id} label={label || value}>
-            <TypeaheadItemIcon
-              name={iconName as IconProps['name']}
-              size={18}
-              color={args.disabled ? theme.colors.grey : '#000'}
-            />
-            {label || value}
-          </TypeaheadOption>
-        ))}
-      </Typeahead>
-    </FormProvider>
-  );
-};
-
-Disabled.args = { disabled: true };
-
-export const NoItems: StoryObj = (args: TypeaheadProps) => {
-  const useFormResult = useForm<FieldValues>();
-  return (
-    <FormProvider {...useFormResult}>
-      <Typeahead
-        isMultiple
-        disabled={args.disabled}
-        name={'typeahead-dropdown'}
-        label="Label"
-        css={{
-          width: 500,
-        }}
-        helperText="Helper text">
-        {null}
-      </Typeahead>
-    </FormProvider>
-  );
-};
-
-NoItems.args = { disabled: false };
-
-export const CustomValues: StoryObj = (args: TypeaheadProps) => {
-  const useFormResult = useForm<FieldValues>();
-  const { handleSubmit, watch } = useFormResult;
-  const fieldName = 'typeahead-dropdown';
-
-  const onSubmit: SubmitHandler<FieldValues> = (data) => console.log(data);
-  const fieldWatch = watch(fieldName);
-
-  return (
-    <FormProvider {...useFormResult}>
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <Wrapper css={{ alignItems: 'flex-start', flexDirection: 'column' }}>
-          <Typeahead
-            defaultValue={[items[0].id, items[1].id, items[2].id, 'four']}
-            isMultiple
-            allowCustomValues={true}
-            disabled={args.disabled}
-            onEmptyChange={(isEmpty) => {
-              console.log('>>>onEmptyChange event', isEmpty);
-            }}
-            label="Select options or type custom values"
-            helperText="Type a custom value (e.g. 'four', 'five') and press Enter or select it from the dropdown. Custom values appear in blue."
-            name={fieldName}
-            css={{
-              width: 500,
-            }}
-            renderOption={({ label, input }) =>
-              highlightInputMatch(label, input)
-            }>
-            {items.map(({ label, value, id }) => (
-              <TypeaheadOption key={id} value={id} label={label || value}>
-                {label || value}
-              </TypeaheadOption>
-            ))}
-          </Typeahead>
-          <Button type="submit" css={{ marginTop: 5 }}>
-            Submit
-          </Button>
-          {fieldWatch && (
-            <div style={{ marginTop: 10, fontSize: 12, color: '#666' }}>
-              Selected: {JSON.stringify(fieldWatch)}
-            </div>
-          )}
-        </Wrapper>
-      </form>
-    </FormProvider>
-  );
-};
-
-CustomValues.args = { disabled: false };
+const managers = [
+  { id: '1', name: 'John Doe', avatar: getStorybookAvatar(0) },
+  { id: '2', name: 'Jane Smith', avatar: getStorybookAvatar(1) },
+  { id: '3', name: 'Bob Johnson', avatar: getStorybookAvatar(2) },
+  { id: '4', name: 'Alice Williams', avatar: getStorybookAvatar(3) },
+] as const;
 
 const certifications = [
   'Adobe Certified Expert - Adobe Commerce Developer',
@@ -738,76 +89,6 @@ const certifications = [
   'AWS Certified Solutions Architect',
   'Google Cloud Professional Data Engineer',
 ];
-
-export const SingleLine: StoryObj = (args: TypeaheadProps) => {
-  const useFormResult = useForm<FieldValues>();
-  return (
-    <FormProvider {...useFormResult}>
-      {/* Drag the bottom-right corner to see chips move in and out of the counter */}
-      <div
-        style={{
-          resize: 'horizontal',
-          overflow: 'hidden',
-          width: 400,
-          minWidth: 160,
-          maxWidth: '100%',
-          padding: 4,
-          border: '1px dashed #ccc',
-        }}>
-        <Typeahead
-          name="certifications"
-          label="Certifications"
-          isMultiple
-          singleLine
-          width="100%"
-          disabled={args.disabled}
-          defaultValue={certifications.slice(0, 4)}
-          renderOption={({ label, input }) =>
-            highlightInputMatch(label, input)
-          }>
-          {certifications.map((name) => (
-            <TypeaheadOption key={name} value={name} label={name}>
-              {name}
-            </TypeaheadOption>
-          ))}
-        </Typeahead>
-      </div>
-    </FormProvider>
-  );
-};
-
-SingleLine.args = { disabled: false };
-SingleLine.parameters = {
-  docs: {
-    description: {
-      story:
-        'With `singleLine` the trigger never grows vertically: it shows as many selected items as fit, then a `+N` counter. Selected items are truncated and show the full label in a tooltip.',
-    },
-  },
-};
-
-const TypeaheadWithLabelBadge = () => {
-  const useFormResult = useForm<FieldValues>();
-  return (
-    <FormProvider {...useFormResult}>
-      <Typeahead
-        name="typeahead-label-badge"
-        label="Recruiter"
-        labelBadge={{ text: 'default' }}
-        defaultValue={[items[2].id]}>
-        {items.map(({ label, value, id }) => (
-          <TypeaheadOption key={id} value={id} label={label || value}>
-            {label || value}
-          </TypeaheadOption>
-        ))}
-      </Typeahead>
-    </FormProvider>
-  );
-};
-
-export const WithLabelBadge: StoryObj = {
-  render: () => <TypeaheadWithLabelBadge />,
-};
 
 const groupedItems = [
   {
@@ -828,68 +109,766 @@ const groupedItems = [
   },
 ];
 
-/**
- * Wrap options in `TypeaheadOptionGroup` to show them under a title. Typing
- * filters the options inside each group; a group with no match is hidden,
- * title included.
- */
-export const Groups: StoryObj = (args: TypeaheadProps) => (
-  <Typeahead
-    {...args}
-    label="Ingredients"
-    placeholder="Search ingredients"
-    helperText="Try typing “o”">
-    {groupedItems.map((group) => (
-      <TypeaheadOptionGroup key={group.label} label={group.label}>
-        {group.items.map((item) => (
-          <TypeaheadOption
-            key={item.value}
-            value={item.value}
-            label={item.label}
-            disabled={item.disabled}>
-            {item.label}
-          </TypeaheadOption>
-        ))}
-      </TypeaheadOptionGroup>
-    ))}
-  </Typeahead>
+const skillGroups = [
+  { label: 'Frontend', items: ['React', 'TypeScript', 'CSS'] },
+  { label: 'Backend', items: ['Node.js', 'Go', 'PostgreSQL'] },
+];
+
+const countries = ['Germany', 'Poland', 'Ukraine', 'United Kingdom'];
+
+const requiredError: FieldError = {
+  type: 'required',
+  message: 'Required field',
+};
+
+const highlight: TypeaheadProps['renderOption'] = ({ label, input }) =>
+  highlightInputMatch(label, input);
+
+/** The plain `items` list as options. */
+const itemOptions = (list: typeof items = items) =>
+  list.map(({ label, value, id }) => (
+    <TypeaheadOption key={id} value={id} label={label || value}>
+      {label || value}
+    </TypeaheadOption>
+  ));
+
+const iconOptions = (color?: string) =>
+  iconItems.map(({ id, label, iconName }) => (
+    <TypeaheadOption key={id} value={id} label={label}>
+      <TypeaheadItemIcon name={iconName} size={18} color={color} />
+      {label}
+    </TypeaheadOption>
+  ));
+
+type RenderOptionData = Parameters<
+  NonNullable<TypeaheadProps['renderOption']>
+>[0];
+
+/** The matching icon in front of the highlighted label. */
+const iconOptionLabel = (
+  { label, input, value }: RenderOptionData,
+  color?: string,
+) => (
+  <Fragment>
+    <TypeaheadItemIcon
+      name={
+        (iconItems.find((item) => item.id === Number(value))?.iconName ??
+          'user') as IconProps['name']
+      }
+      size={18}
+      color={color}
+    />
+    {highlightInputMatch(label, input)}
+  </Fragment>
 );
 
-Groups.args = {
-  disabled: false,
-  isMultiple: true,
-  defaultValue: ['banana'],
+const managerOptions = () =>
+  managers.map(({ id, name, avatar }) => (
+    <TypeaheadOption
+      key={id}
+      value={id}
+      label={name}
+      avatar={<Avatar size={AvatarSizes.small} image={avatar} />}>
+      {name}
+    </TypeaheadOption>
+  ));
+
+const certificationOptions = () =>
+  certifications.map((name) => (
+    <TypeaheadOption key={name} value={name} label={name}>
+      {name}
+    </TypeaheadOption>
+  ));
+
+const groupOptions = (iconTitle = false) =>
+  groupedItems.map((group) => (
+    <TypeaheadOptionGroup
+      key={group.label}
+      label={
+        iconTitle && group.label === 'Vegetables' ? (
+          <span
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+            <Icon name="star" size={12} /> {group.label}
+          </span>
+        ) : (
+          group.label
+        )
+      }
+      textValue={group.label}>
+      {group.items.map((item) => (
+        <TypeaheadOption
+          key={item.value}
+          value={item.value}
+          label={item.label}
+          disabled={item.disabled}>
+          {item.label}
+        </TypeaheadOption>
+      ))}
+    </TypeaheadOptionGroup>
+  ));
+
+/** Shows the current field value under an example. */
+const ValueReadout = ({ value }: { value: unknown }) => (
+  <Caption style={{ marginTop: 12, textTransform: 'none' }}>
+    Value: {JSON.stringify(value ?? null)}
+  </Caption>
+);
+
+// ─── Meta ─────────────────────────────────────────────────────────────────────
+
+const meta: Meta<typeof Typeahead> = {
+  title: 'Components/Typeahead',
+  component: Typeahead,
+  excludeStories: ['DOCUMENTED_TYPEAHEAD_PROPS'],
+  decorators: [storyCanvas],
+  parameters: {
+    controls: { include: DOCUMENTED_TYPEAHEAD_PROPS },
+    docs: { source: { type: 'code' } },
+  },
+  args: {
+    isMultiple: false,
+    singleLine: false,
+    label: 'Label',
+    placeholder: 'Select something',
+    helperText: 'Helper text',
+    required: false,
+    width: 300,
+    disabled: false,
+    success: false,
+    filterOptions: true,
+    autoSelect: true,
+    allowCustomValues: false,
+    searchByGroup: false,
+  },
+  argTypes: {
+    isMultiple: { control: 'boolean' },
+    singleLine: { control: 'boolean' },
+    label: { control: 'text' },
+    placeholder: { control: 'text' },
+    helperText: { control: 'text' },
+    required: { control: 'boolean' },
+    width: { control: 'text' },
+    disabled: { control: 'boolean' },
+    success: { control: 'boolean' },
+    filterOptions: { control: 'boolean' },
+    autoSelect: { control: 'boolean' },
+    allowCustomValues: { control: 'boolean' },
+    searchByGroup: { control: 'boolean' },
+  },
+};
+
+export default meta;
+
+type Story = StoryObj<typeof Typeahead>;
+
+// ─── Default ──────────────────────────────────────────────────────────────────
+
+export const Default: Story = {
+  render: (args) => (
+    <Panel width="fit-content" style={{ minHeight: 320 }}>
+      <Typeahead
+        // Switching between single and multiple remounts, so the default
+        // value is read again in the new shape.
+        key={String(args.isMultiple)}
+        {...args}
+        name="typeahead-default"
+        defaultValue={args.isMultiple ? [3, 2] : [3]}
+        renderOption={highlight}>
+        {itemOptions()}
+      </Typeahead>
+    </Panel>
+  ),
+};
+
+// ─── Selection modes ──────────────────────────────────────────────────────────
+
+/**
+ * One value, several values as chips, and several values kept on one line with
+ * a `+N` counter. Drag the corner of the dashed box to resize the single-line
+ * field.
+ */
+export const SelectionModes: Story = {
+  render: () => (
+    <PanelRow>
+      <Panel title="single (default)">
+        <Typeahead
+          name="mode-single"
+          label="Label"
+          defaultValue={[3]}
+          renderOption={highlight}>
+          {itemOptions()}
+        </Typeahead>
+      </Panel>
+      <Panel title="isMultiple">
+        <Typeahead
+          name="mode-multiple"
+          label="Label"
+          isMultiple
+          defaultValue={[3, 2, 5]}
+          renderOption={highlight}>
+          {itemOptions()}
+        </Typeahead>
+      </Panel>
+      <Panel title="isMultiple + singleLine" width={480}>
+        <div
+          style={{
+            resize: 'horizontal',
+            overflow: 'hidden',
+            width: 400,
+            minWidth: 160,
+            maxWidth: '100%',
+            padding: 4,
+            border: '1px dashed #ccc',
+          }}>
+          <Typeahead
+            name="mode-single-line"
+            label="Certifications"
+            isMultiple
+            singleLine
+            width="100%"
+            defaultValue={certifications.slice(0, 4)}
+            renderOption={highlight}>
+            {certificationOptions()}
+          </Typeahead>
+        </div>
+      </Panel>
+    </PanelRow>
+  ),
+};
+
+// ─── Option content ───────────────────────────────────────────────────────────
+
+/**
+ * What an option can show: text with the typed match highlighted, an icon, an
+ * avatar, or nothing when there are no options.
+ */
+export const OptionContent: Story = {
+  render: () => (
+    <PanelRow>
+      <Panel title="text, match highlighted (renderOption)">
+        <Typeahead
+          name="content-text"
+          label="Label"
+          helperText="Type “th” to see the match in bold"
+          renderOption={highlight}>
+          {itemOptions()}
+        </Typeahead>
+      </Panel>
+      <Panel title="icons + startIcon">
+        <Typeahead
+          name="content-icons"
+          label="Section"
+          isMultiple
+          width={400}
+          defaultValue={[3, 2]}
+          startIcon={<Icon name="user" size={16} />}
+          renderOption={(data) => iconOptionLabel(data)}>
+          {iconOptions()}
+        </Typeahead>
+      </Panel>
+      <Panel title="avatar">
+        <Typeahead
+          name="content-avatars"
+          label="Managers"
+          placeholder="Select managers..."
+          isMultiple
+          width={400}
+          defaultValue={['1', '3']}
+          renderOption={highlight}>
+          {managerOptions()}
+        </Typeahead>
+      </Panel>
+      <Panel title="no options">
+        <Typeahead
+          name="content-empty"
+          label="Label"
+          isMultiple
+          helperText="Open it to see the empty message">
+          {null}
+        </Typeahead>
+      </Panel>
+    </PanelRow>
+  ),
+};
+
+// ─── Groups ───────────────────────────────────────────────────────────────────
+
+/**
+ * `TypeaheadOptionGroup` shows options under a title. Typing filters inside
+ * each group and hides a group with no match. With `searchByGroup`, a matching
+ * title shows its whole group; a title that is not plain text is matched
+ * through its `textValue`.
+ */
+export const Groups: Story = {
+  render: () => (
+    <PanelRow>
+      <Panel title="groups">
+        <Typeahead
+          name="groups"
+          label="Ingredients"
+          placeholder="Search ingredients"
+          helperText="Try typing “o”"
+          isMultiple
+          defaultValue={['banana']}>
+          {groupOptions()}
+        </Typeahead>
+      </Panel>
+      <Panel title="searchByGroup">
+        <Typeahead
+          name="groups-search"
+          label="Ingredients"
+          placeholder="Search ingredients"
+          helperText="Try typing “veg”"
+          isMultiple
+          searchByGroup>
+          {groupOptions(true)}
+        </Typeahead>
+      </Panel>
+    </PanelRow>
+  ),
+};
+
+// ─── Label ────────────────────────────────────────────────────────────────────
+
+/** Label, helper text, the required marker and a label badge. */
+export const Label: Story = {
+  render: () => (
+    <PanelGrid>
+      <Panel title="label + helperText">
+        <Typeahead
+          name="label-helper"
+          label="Language"
+          helperText="Helper text">
+          {itemOptions()}
+        </Typeahead>
+      </Panel>
+      <Panel title="required">
+        <Typeahead
+          name="label-required"
+          label="Language"
+          required
+          validationSchema={{ required: 'Language is required' }}>
+          {itemOptions()}
+        </Typeahead>
+      </Panel>
+      <Panel title="labelBadge">
+        <Typeahead
+          name="label-badge"
+          label="Recruiter"
+          labelBadge={{ text: 'default' }}
+          defaultValue={[3]}>
+          {itemOptions()}
+        </Typeahead>
+      </Panel>
+      <Panel title="no label">
+        <Typeahead name="label-none" placeholder="Search options">
+          {itemOptions()}
+        </Typeahead>
+      </Panel>
+    </PanelGrid>
+  ),
+};
+
+// ─── Behaviour ────────────────────────────────────────────────────────────────
+
+const CustomValuesExample = () => {
+  const form = useForm<FieldValues>({
+    defaultValues: { 'custom-values': [1, 2, 3, 'four'] },
+  });
+  return (
+    <FormProvider {...form}>
+      <Typeahead
+        name="custom-values"
+        label="Options or custom values"
+        helperText="Type “five” and press Enter. Custom values are blue."
+        isMultiple
+        allowCustomValues
+        width={400}
+        renderOption={highlight}>
+        {itemOptions()}
+      </Typeahead>
+      <ValueReadout value={form.watch('custom-values')} />
+    </FormProvider>
+  );
+};
+
+/** Opt-outs of the default typing behaviour, and custom values. */
+export const Behaviour: Story = {
+  render: () => (
+    <PanelRow>
+      <Panel title="autoSelect: false (single)">
+        <Typeahead
+          name="autoselect-single"
+          label="Label"
+          helperText="Type “First”: it is not selected"
+          autoSelect={false}
+          renderOption={highlight}>
+          {itemOptions()}
+        </Typeahead>
+      </Panel>
+      <Panel title="autoSelect: false (multiple)">
+        <Typeahead
+          name="autoselect-multiple"
+          label="Label"
+          helperText="Type “First”: it is not selected"
+          isMultiple
+          autoSelect={false}
+          defaultValue={[2]}
+          renderOption={highlight}>
+          {itemOptions()}
+        </Typeahead>
+      </Panel>
+      <Panel title="filterOptions: false">
+        <Typeahead
+          name="no-filter"
+          label="Label"
+          helperText="Typing keeps every option in the list"
+          filterOptions={false}>
+          {itemOptions()}
+        </Typeahead>
+      </Panel>
+      <Panel title="allowCustomValues">
+        <CustomValuesExample />
+      </Panel>
+    </PanelRow>
+  ),
+};
+
+// ─── States ───────────────────────────────────────────────────────────────────
+
+const DisabledWithIcons = () => {
+  const theme = useTheme();
+  return (
+    <Typeahead
+      name="state-disabled-icons"
+      label="Section"
+      helperText="Helper text"
+      isMultiple
+      disabled
+      width={400}
+      defaultValue={[3, 2]}
+      startIcon={<Icon name="user" size={16} color={theme.colors.grey} />}
+      renderOption={(data) => iconOptionLabel(data, theme.colors.grey)}>
+      {iconOptions(theme.colors.grey)}
+    </Typeahead>
+  );
+};
+
+/** Success, error, disabled, and the list held open with `isOpen`. */
+export const States: Story = {
+  render: () => (
+    <PanelRow>
+      <Panel title="success">
+        <Typeahead
+          name="state-success"
+          label="Label"
+          helperText="Helper text"
+          success
+          defaultValue={[3]}>
+          {itemOptions()}
+        </Typeahead>
+      </Panel>
+      <Panel title="error">
+        <Typeahead name="state-error" label="Label" error={requiredError}>
+          {itemOptions()}
+        </Typeahead>
+      </Panel>
+      <Panel title="disabled">
+        <Typeahead
+          name="state-disabled"
+          label="Label"
+          helperText="Helper text"
+          disabled
+          defaultValue={[3]}>
+          {itemOptions()}
+        </Typeahead>
+      </Panel>
+      <Panel title="disabled, multiple with icons">
+        <DisabledWithIcons />
+      </Panel>
+      <Panel title="isOpen" style={{ minHeight: 340 }}>
+        <Typeahead name="state-open" label="Label" isOpen>
+          {itemOptions()}
+        </Typeahead>
+      </Panel>
+    </PanelRow>
+  ),
+};
+
+// ─── Controlled and form ──────────────────────────────────────────────────────
+
+/** Steps through the items one at a time, then an empty selection. */
+const useCycle = (onStep: (next: TypeaheadValue[]) => void) => {
+  const index = useRef(0);
+  return () => {
+    index.current = (index.current + 1) % items.length;
+    onStep(index.current === items.length - 1 ? [] : [items[index.current].id]);
+  };
+};
+
+const ControlledValueExample = () => {
+  const [value, setValue] = useState<TypeaheadValue[]>([items[0].id]);
+  const next = useCycle(setValue);
+  return (
+    <Fragment>
+      <Typeahead
+        name="controlled-value"
+        label="Label"
+        isMultiple
+        value={value}
+        onChange={(item, isSelected) =>
+          setValue((prev) =>
+            isSelected ? [...prev, item] : prev.filter((v) => v !== item),
+          )
+        }
+        onClearAll={() => setValue([])}
+        renderOption={highlight}>
+        {itemOptions()}
+      </Typeahead>
+      <Button
+        variant="secondary"
+        size="small"
+        text="Next value"
+        onClick={next}
+        css={{ marginTop: 12 }}
+      />
+      <ValueReadout value={value} />
+    </Fragment>
+  );
+};
+
+const FormSetValueExample = () => {
+  const name = 'form-set-value';
+  const form = useForm<FieldValues>({
+    defaultValues: { [name]: [items[0].id] },
+  });
+  const next = useCycle((value) =>
+    form.setValue(name, value, { shouldValidate: true }),
+  );
+  return (
+    <FormProvider {...form}>
+      <Typeahead
+        name={name}
+        label="Label"
+        isMultiple
+        validationSchema={{ required: 'Required' }}
+        renderOption={highlight}>
+        {itemOptions()}
+      </Typeahead>
+      <Button
+        variant="secondary"
+        size="small"
+        text="Next value"
+        onClick={next}
+        css={{ marginTop: 12 }}
+      />
+      <ValueReadout value={form.watch(name)} />
+    </FormProvider>
+  );
+};
+
+const RuntimeOptionsExample = () => {
+  const [list, setList] = useState(items);
+  const addItem = () =>
+    setList((prev) => {
+      const id = prev[prev.length - 1].id + 1;
+      return [...prev, { id, label: `New item #${id}`, value: id }];
+    });
+  return (
+    <Fragment>
+      <Typeahead
+        name="runtime-options"
+        label="Label"
+        isMultiple
+        defaultValue={[3]}
+        renderOption={highlight}>
+        {itemOptions(list)}
+      </Typeahead>
+      <Button
+        variant="secondary"
+        size="small"
+        text="Add an option"
+        onClick={addItem}
+        css={{ marginTop: 12 }}
+      />
+    </Fragment>
+  );
+};
+
+const RequiredOnChangeExample = () => {
+  const name = 'required-on-change';
+  const form = useForm<FieldValues>();
+  const {
+    watch,
+    setError,
+    clearErrors,
+    formState: { isDirty },
+  } = form;
+  const value = watch(name);
+  useEffect(() => {
+    if (!isDirty) return;
+    if (Array.isArray(value) && !value.length) {
+      setError(name, requiredError);
+    } else {
+      clearErrors(name);
+    }
+  }, [value, isDirty]);
+  return (
+    <FormProvider {...form}>
+      <Typeahead
+        name={name}
+        label="Label"
+        helperText="Remove every chip to see the error"
+        isMultiple
+        defaultValue={[3, 2]}
+        validationSchema={{ required: 'Required' }}
+        renderOption={highlight}>
+        {itemOptions()}
+      </Typeahead>
+    </FormProvider>
+  );
 };
 
 /**
- * With `searchByGroup`, the input is matched against group titles too: a group
- * whose title matches is shown with all of its options. A title that is not
- * plain text is matched through the group's `textValue`.
+ * The value driven from outside: by `value` + `onChange`, by react-hook-form's
+ * `setValue`, options that change at runtime, and a required rule checked on
+ * every change.
  */
-export const SearchByGroup: StoryObj = (args: TypeaheadProps) => (
-  <Typeahead
-    {...args}
-    label="Ingredients"
-    placeholder="Search ingredients"
-    helperText="Try typing “veg”">
-    {groupedItems.map((group) => (
-      <TypeaheadOptionGroup key={group.label} label={group.label}>
-        {group.items.map((item) => (
-          <TypeaheadOption
-            key={item.value}
-            value={item.value}
-            label={item.label}
-            disabled={item.disabled}>
-            {item.label}
-          </TypeaheadOption>
-        ))}
-      </TypeaheadOptionGroup>
-    ))}
-  </Typeahead>
+export const ControlledAndForm: Story = {
+  name: 'Controlled and form',
+  render: () => (
+    <PanelRow>
+      <Panel title="value + onChange">
+        <ControlledValueExample />
+      </Panel>
+      <Panel title="react-hook-form setValue">
+        <FormSetValueExample />
+      </Panel>
+      <Panel title="options added at runtime">
+        <RuntimeOptionsExample />
+      </Panel>
+      <Panel title="required, checked on change">
+        <RequiredOnChangeExample />
+      </Panel>
+    </PanelRow>
+  ),
+};
+
+// ─── Example with content ─────────────────────────────────────────────────────
+
+const ModalExample = () => (
+  <Panel width={420} elevated>
+    <p style={{ margin: '0 0 16px', fontSize: 20, fontWeight: 700 }}>
+      Assign reviewers
+    </p>
+    <SkeletonGroup label="Loading description">
+      <SkeletonText lines={2} />
+    </SkeletonGroup>
+    <div style={{ margin: '16px 0 24px' }}>
+      <Typeahead
+        name="example-reviewers"
+        label="Reviewers"
+        placeholder="Search people"
+        isMultiple
+        width="100%"
+        defaultValue={['2']}
+        renderOption={highlight}>
+        {managerOptions()}
+      </Typeahead>
+    </div>
+    <Stack direction="row" gap={12}>
+      <Button variant="secondary" size="small" text="Cancel" block />
+      <Button variant="primary" size="small" text="Assign" block />
+    </Stack>
+  </Panel>
 );
 
-SearchByGroup.args = {
-  disabled: false,
-  isMultiple: true,
-  searchByGroup: true,
+const ProfileFormExample = () => (
+  <Panel width={420} title="Candidate profile">
+    <SkeletonGroup label="Loading form">
+      <SkeletonForm fields={1} actions={false} />
+    </SkeletonGroup>
+    <Stack gap={16} style={{ margin: '16px 0' }}>
+      <Typeahead
+        name="example-skills"
+        label="Skills"
+        helperText="Type “front” to pick from a whole group"
+        required
+        isMultiple
+        searchByGroup
+        width="100%"
+        defaultValue={['React', 'Go']}
+        renderOption={highlight}>
+        {skillGroups.map((group) => (
+          <TypeaheadOptionGroup key={group.label} label={group.label}>
+            {group.items.map((skill) => (
+              <TypeaheadOption key={skill} value={skill} label={skill}>
+                {skill}
+              </TypeaheadOption>
+            ))}
+          </TypeaheadOptionGroup>
+        ))}
+      </Typeahead>
+      <Typeahead
+        name="example-country"
+        label="Country"
+        width="100%"
+        defaultValue={['Poland']}
+        renderOption={highlight}>
+        {countries.map((country) => (
+          <TypeaheadOption key={country} value={country} label={country}>
+            {country}
+          </TypeaheadOption>
+        ))}
+      </Typeahead>
+    </Stack>
+    <SkeletonGroup label="Loading form">
+      <SkeletonForm fields={1} />
+    </SkeletonGroup>
+  </Panel>
+);
+
+const FilterBarExample = () => (
+  <Panel width={640} title="Filters above a list">
+    <Stack direction="row" gap={16} align="flex-end" wrap>
+      <Typeahead
+        name="example-certifications"
+        label="Certifications"
+        isMultiple
+        singleLine
+        width={320}
+        defaultValue={certifications.slice(0, 3)}
+        renderOption={highlight}>
+        {certificationOptions()}
+      </Typeahead>
+      <Typeahead
+        name="example-section"
+        label="Section"
+        width={220}
+        startIcon={<Icon name="user" size={16} />}
+        renderOption={(data) => iconOptionLabel(data)}>
+        {iconOptions()}
+      </Typeahead>
+    </Stack>
+    <div style={{ marginTop: 16 }}>
+      <SkeletonGroup label="Loading results">
+        <SkeletonListItem count={3} lines={1} chips={1} avatarSize={40} />
+      </SkeletonGroup>
+    </div>
+  </Panel>
+);
+
+/**
+ * The typeahead in real layouts: a modal, a form and a filter bar above a
+ * list. Skeletons stand in for the content around it.
+ */
+export const ExamplesWithContent: Story = {
+  name: 'Example with content',
+  render: () => (
+    <PanelRow>
+      <ModalExample />
+      <ProfileFormExample />
+      <FilterBarExample />
+    </PanelRow>
+  ),
 };

@@ -32,6 +32,11 @@ export type CounterProps = {
    */
   max?: number;
   /**
+   * Text shown before the number, e.g. `'+'` for a "+3 more" badge.
+   * Ignored when `count` is undefined.
+   */
+  prefix?: string;
+  /**
    * Visual style variant. Drives the background color from `theme.palette`.
    * @default CounterVariants.primary
    */

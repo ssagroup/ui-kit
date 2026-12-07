@@ -192,8 +192,8 @@ export const TypeaheadSelectedCounter = styled.div`
 
 /*
   Counter is a pill sized by horizontal padding, so a single digit comes out
-  wider than tall. A min-width equal to its small height keeps it a circle up
-  to two digits; only the clamped 99+ label grows into a pill.
+  wider than tall. A min-width equal to its small height keeps "+N" a circle
+  for one digit; longer counts grow into a pill.
 */
 export const TypeaheadCounterCircle = {
   boxSizing: 'border-box',

@@ -177,6 +177,33 @@ Max.argTypes = {
   color: { control: false },
 };
 
+// ─── Prefix ───────────────────────────────────────────────────────────────────
+
+export const Prefix = () => (
+  <Row>
+    {[3, 12, 738].map((count) => (
+      <Counter key={count} count={count} prefix="+" max={Infinity} />
+    ))}
+  </Row>
+);
+
+Prefix.parameters = {
+  docs: {
+    description: {
+      story:
+        '`prefix` is shown before the number, e.g. `prefix="+"` for a "+N more" badge. Pair it with `max={Infinity}` to avoid labels like `"+99+"`.',
+    },
+  },
+};
+Prefix.argTypes = {
+  variant: { control: false },
+  size: { control: false },
+  count: { control: false },
+  max: { control: false },
+  prefix: { control: false },
+  color: { control: false },
+};
+
 // ─── PaletteColors ────────────────────────────────────────────────────────────
 
 const PALETTE_COLORS = [

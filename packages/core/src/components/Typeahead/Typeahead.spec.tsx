@@ -465,7 +465,7 @@ describe('Typeahead Component', () => {
       expect(chips[2]).toHaveAttribute('aria-hidden', 'true');
       expect(chips[3]).toHaveAttribute('aria-hidden', 'true');
       const counter = screen.getByTestId('typeahead-selected-counter');
-      expect(counter).toHaveTextContent(/^2$/);
+      expect(counter).toHaveTextContent(/^\+2$/);
       expect(counter).toHaveAttribute('aria-label', '2 more selected');
       expect(screen.getByRole('combobox')).toHaveAttribute(
         'data-single-line',
@@ -484,7 +484,7 @@ describe('Typeahead Component', () => {
       expect(chips[1]).toHaveAttribute('aria-hidden', 'true');
       expect(
         screen.getByTestId('typeahead-selected-counter'),
-      ).toHaveTextContent(/^3$/);
+      ).toHaveTextContent(/^\+3$/);
     });
 
     it('keeps one truncated chip when even the first does not fit', () => {
@@ -496,7 +496,7 @@ describe('Typeahead Component', () => {
       expect(chips[0]).toHaveStyleRule('flex-shrink', '1');
       expect(
         screen.getByTestId('typeahead-selected-counter'),
-      ).toHaveTextContent(/^3$/);
+      ).toHaveTextContent(/^\+3$/);
     });
 
     it('shows every chip and no counter until the trigger is laid out', () => {

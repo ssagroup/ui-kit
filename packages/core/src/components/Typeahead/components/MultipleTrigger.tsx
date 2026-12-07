@@ -159,6 +159,8 @@ export const MultipleTrigger = () => {
                     <Counter
                       size="small"
                       count={hiddenCount}
+                      prefix="+"
+                      max={Infinity}
                       css={S.TypeaheadCounterCircle}
                     />
                   </S.TypeaheadSelectedCounter>

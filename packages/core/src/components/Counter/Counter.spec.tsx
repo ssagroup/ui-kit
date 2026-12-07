@@ -65,6 +65,18 @@ describe('Counter', () => {
 
       expect(screen.getByText('999')).toBeInTheDocument();
     });
+
+    it('renders a prefix before the count', () => {
+      render(<Counter count={3} prefix="+" />);
+
+      expect(screen.getByText('+3')).toBeInTheDocument();
+    });
+
+    it('ignores the prefix in the dot state', () => {
+      const { container } = render(<Counter prefix="+" />);
+
+      expect(container.firstChild).toHaveTextContent('');
+    });
   });
 
   describe('Sizes', () => {

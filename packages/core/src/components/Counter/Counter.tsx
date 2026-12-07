@@ -54,6 +54,12 @@ const DEFAULT_MAX = 99;
  *
  * @example
  * ```tsx
+ * // Prefix, e.g. a "+N more" badge
+ * <Counter count={3} prefix="+" /> // renders "+3"
+ * ```
+ *
+ * @example
+ * ```tsx
  * // Raw hex color override
  * <Counter count={3} color="#F7931A" />
  * ```
@@ -81,6 +87,7 @@ export const Counter = forwardRef<HTMLDivElement, CounterProps>(
     {
       count,
       max = DEFAULT_MAX,
+      prefix,
       variant = CounterVariants.primary,
       size = 'medium',
       color,
@@ -91,7 +98,8 @@ export const Counter = forwardRef<HTMLDivElement, CounterProps>(
   ) {
     const theme = useTheme();
     const isEmpty = count === undefined;
-    const label = !isEmpty && count > max ? `${max}+` : count;
+    const value = !isEmpty && count > max ? `${max}+` : count;
+    const label = !isEmpty && prefix ? `${prefix}${value}` : value;
 
     const appliedVariantStyle = variantStyles[variant](theme);
     const appliedSizeStyle = sizeStyles[!isEmpty ? size : 'dot'];
