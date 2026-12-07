@@ -68,6 +68,17 @@ export const TypeaheadInput = (theme: Theme) => css`
     &:focus {
       min-width: 100%;
     }
+    /*
+      The field wrapper already draws the disabled look. Undo the inner
+      Input's own disabled border and fill, which is just as specific.
+    */
+    &:disabled:disabled,
+    &:disabled:disabled:hover {
+      color: ${theme.colors.grey};
+      border: none;
+      background: transparent;
+      cursor: default;
+    }
   }
 `;
 

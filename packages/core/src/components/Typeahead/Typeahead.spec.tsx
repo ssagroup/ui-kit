@@ -179,6 +179,12 @@ describe('Typeahead Component', () => {
     expect(screen.queryByRole('listbox')).toBeNull();
   });
 
+  it('shows the selected label when disabled (single)', () => {
+    setup({ disabled: true, defaultValue: [2] });
+    const input = screen.getByDisplayValue('Second');
+    expect(input).toBeDisabled();
+  });
+
   it('closes dropdown when clicking outside', async () => {
     const { user } = setup();
     const combobox = screen.getByRole('combobox');

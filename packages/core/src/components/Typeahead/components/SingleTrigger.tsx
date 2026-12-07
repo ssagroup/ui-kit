@@ -21,25 +21,24 @@ export const SingleTrigger = () => {
 
   return (
     <S.TypeaheadInputsGroupWrapper isOpen={context.isOpen}>
-      {!context.isDisabled && (
-        <Input
-          name={context.inputName}
-          status={'custom'}
-          disabled={context.isDisabled}
-          validationSchema={context.validationSchema}
-          inputProps={{
-            onClick: context.handleInputClick,
-            onKeyDown: context.handleInputKeyDown,
-            ...context.inputAriaProps,
-            onChange: context.handleInputChange,
-            value: context.inputValue,
-            autoComplete: 'off',
-            className: ['typeahead-input', S.TypeaheadInput(theme)].join(' '),
-          }}
-          wrapperClassName={S.TypeaheadInputWrapper}
-          ref={context.inputRef}
-        />
-      )}
+      {/* Rendered when disabled too: it is what shows the selected label. */}
+      <Input
+        name={context.inputName}
+        status={'custom'}
+        disabled={context.isDisabled}
+        validationSchema={context.validationSchema}
+        inputProps={{
+          onClick: context.handleInputClick,
+          onKeyDown: context.handleInputKeyDown,
+          ...context.inputAriaProps,
+          onChange: context.handleInputChange,
+          value: context.inputValue,
+          autoComplete: 'off',
+          className: ['typeahead-input', S.TypeaheadInput(theme)].join(' '),
+        }}
+        wrapperClassName={S.TypeaheadInputWrapper}
+        ref={context.inputRef}
+      />
       <input
         type="text"
         data-testid="typeahead-input"
@@ -47,6 +46,7 @@ export const SingleTrigger = () => {
         readOnly
         value={context.firstSuggestion}
         tabIndex={-1}
+        disabled={context.isDisabled}
         className={[
           'typeahead-input',
           S.TypeaheadInput(theme),
