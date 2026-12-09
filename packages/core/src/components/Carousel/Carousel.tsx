@@ -306,7 +306,7 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
               disabled={!hasPrev}
               onClick={() => goTo(current - 1)}>
               <Icon
-                name="carrot-left"
+                name="caret-left"
                 size={16}
                 color={theme.colors.greyDarker80}
               />
@@ -318,7 +318,7 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(
               disabled={!hasNext}
               onClick={() => goTo(current + 1)}>
               <Icon
-                name="carrot-right"
+                name="caret-right"
                 size={16}
                 color={theme.colors.greyDarker80}
               />

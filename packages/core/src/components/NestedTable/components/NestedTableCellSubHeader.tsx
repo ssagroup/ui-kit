@@ -10,7 +10,7 @@ export const NestedTableCellSubHeader = ({
 }: {
   isHeader?: boolean;
 } & HTMLAttributes<HTMLTableCellElement>) => {
-  const { collapsedIconName = 'carrot-up', expandedIconName = 'carrot-down' } =
+  const { collapsedIconName = 'caret-up', expandedIconName = 'caret-down' } =
     useNestedTableContext();
   const {
     childRowsCount,

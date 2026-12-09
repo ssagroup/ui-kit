@@ -557,8 +557,8 @@ describe('Button', () => {
     it('Renders icon on both sides', () => {
       const { container } = render(
         <Button
-          endIcon={<Icon name="carrot-left" />}
-          startIcon={<Icon name="carrot-right" />}
+          endIcon={<Icon name="caret-left" />}
+          startIcon={<Icon name="caret-right" />}
           variant="primary"
           text="Click me!"
         />,

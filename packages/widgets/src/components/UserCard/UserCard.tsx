@@ -38,7 +38,7 @@ const UserCard = ({ user, avatarBorder }: UserCardProps) => (
           css={css`
             cursor: pointer;
           `}>
-          <Icon name="carrot-left" size={16} />
+          <Icon name="caret-left" size={16} />
         </label>
       </div>
 

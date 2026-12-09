@@ -172,9 +172,9 @@ const DashboardAccordionItem = ({
           `}
           startIcon={
             open ? (
-              <Icon name="carrot-down" size={12} />
+              <Icon name="caret-down" size={12} />
             ) : (
-              <Icon name="carrot-right" size={12} />
+              <Icon name="caret-right" size={12} />
             )
           }>
           {title}

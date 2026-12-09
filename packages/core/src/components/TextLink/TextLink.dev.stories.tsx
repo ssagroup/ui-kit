@@ -60,7 +60,7 @@ export const EdgeCases: Story = {
         title="Narrow container, long text"
         note="Text wraps, icons stay centred, the underline sits under the bottom line.">
         <div style={{ width: 160 }}>
-          <TextLink href="#" startIcon="link" endIcon="carrot-right">
+          <TextLink href="#" startIcon="link" endIcon="caret-right">
             A very long link text that has to wrap
           </TextLink>
         </div>
@@ -86,7 +86,7 @@ export const EdgeCases: Story = {
             height: 48,
           }}>
           <span>Invoice #1042</span>
-          <TextLink to="/invoices/1042" size="small" endIcon="carrot-right">
+          <TextLink to="/invoices/1042" size="small" endIcon="caret-right">
             Open
           </TextLink>
         </div>
@@ -112,7 +112,7 @@ export const EdgeCases: Story = {
         note="css prop wins over the kit styles: bold, no gap, red ring.">
         <TextLink
           href="#"
-          endIcon="carrot-right"
+          endIcon="caret-right"
           css={{
             fontWeight: 700,
             gap: 0,

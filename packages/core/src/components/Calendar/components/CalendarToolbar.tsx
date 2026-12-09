@@ -58,7 +58,7 @@ export const CalendarToolbar = ({
       {onNavigate && (
         <div css={S.toolbarNav}>
           <IconButton
-            icon="carrot-left"
+            icon="caret-left"
             transparent
             aria-label={`Previous ${unit}`}
             styles={{ iconColor }}
@@ -71,7 +71,7 @@ export const CalendarToolbar = ({
             onClick={() => onNavigate(nowIn(timeZone).startOf('day'))}
           />
           <IconButton
-            icon="carrot-right"
+            icon="caret-right"
             transparent
             aria-label={`Next ${unit}`}
             styles={{ iconColor }}

@@ -10,7 +10,7 @@ import { arrowBtnStyles } from './styles';
  * ArrowButton - Navigation arrow button for pagination
  *
  * Internal component used by Pagination to render previous/next navigation arrows.
- * Displays a button with a carrot icon pointing left or right. Used for navigating
+ * Displays a button with a caret icon pointing left or right. Used for navigating
  * between pages in the pagination component.
  *
  * @category Components
@@ -51,7 +51,7 @@ export const ArrowButton = ({
     <Button
       startIcon={
         <Icon
-          name={`carrot-${direction}`}
+          name={`caret-${direction}`}
           size={18}
           color={theme.colors.greyDarker80}
         />

@@ -25,4 +25,4 @@ export const MoveFolder = ({
   </svg>
 );
 
-export const ICON_NAME = 'moveFolder';
+export const ICON_NAME = 'move-folder';

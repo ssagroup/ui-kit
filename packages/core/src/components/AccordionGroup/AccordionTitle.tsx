@@ -16,7 +16,7 @@ const CardHeaderBaseButton = CardHeaderBase.withComponent('button');
  *
  * Features:
  * - Displays title text with icon indicator
- * - Shows carrot-up icon when closed, carrot-down when open
+ * - Shows caret-up icon when closed, caret-down when open
  * - Proper ARIA attributes for accessibility
  * - Click handler for toggling accordion state
  *
@@ -84,9 +84,9 @@ export const AccordionTitle: AccordionProps['renderTitle'] = ({
       <Fragment>
         {title}
         {open ? (
-          <Icon name="carrot-down" data-testid="accordion-title-icon-down" />
+          <Icon name="caret-down" data-testid="accordion-title-icon-down" />
         ) : (
-          <Icon name="carrot-up" data-testid="accordion-title-icon-up" />
+          <Icon name="caret-up" data-testid="accordion-title-icon-up" />
         )}
       </Fragment>
     </CardHeaderBaseButton>

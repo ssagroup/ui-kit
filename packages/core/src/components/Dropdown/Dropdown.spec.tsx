@@ -459,7 +459,7 @@ describe('Dropdown', () => {
     expect(queryByText('Pick a manager')).not.toBeInTheDocument();
   });
 
-  it('renders no leading icon by default (only the trailing carrot arrow)', () => {
+  it('renders no leading icon by default (only the trailing caret arrow)', () => {
     const { getByTestId } = setup();
     const dropdownToggleEl = within(getByTestId('dropdown')).getByRole(
       'combobox',
@@ -468,11 +468,11 @@ describe('Dropdown', () => {
   });
 
   it('renders the icon prop as a leading icon when no item is selected', () => {
-    const { getByTestId } = setup({ icon: 'carrot-down' });
+    const { getByTestId } = setup({ icon: 'caret-down' });
     const dropdownToggleEl = within(getByTestId('dropdown')).getByRole(
       'combobox',
     );
-    // Leading icon + trailing carrot arrow
+    // Leading icon + trailing caret arrow
     expect(dropdownToggleEl.querySelectorAll('svg').length).toBe(2);
   });
 

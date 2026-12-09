@@ -267,7 +267,7 @@ describe('Drawer components', () => {
     // Asserted on the path itself: panelLeft and panelRight are the same
     // rounded rectangle with the divider on opposite sides, so only the bar's
     // x position tells them apart. Checking that an svg merely exists would
-    // pass just as happily with the carrots this replaced.
+    // pass just as happily with the carets this replaced.
     const glyph = () =>
       screen
         .getByTestId('drawer-close-button')

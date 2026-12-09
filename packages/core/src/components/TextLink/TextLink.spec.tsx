@@ -65,7 +65,7 @@ describe('TextLink', () => {
     const { getByRole, container } = render(
       <TextLink
         href="#"
-        startIcon="carrot-left"
+        startIcon="caret-left"
         endIcon={<span data-testid="custom">!</span>}>
         Back
       </TextLink>,

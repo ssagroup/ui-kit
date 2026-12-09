@@ -40,19 +40,19 @@ const notReachable = (_: never): never => _;
  * anchored to — `panelLeft` mirrors `panelRight`, so the button reads as
  * "collapse towards this side" rather than as a generic arrow.
  *
- * `top`/`bottom` keep the carrots: the design only covers left and right, and
+ * `top`/`bottom` keep the carets: the design only covers left and right, and
  * the icon set has no panel-up/panel-down equivalent.
  */
 const getIconName = (position: Position): IconProps['name'] => {
   switch (position) {
     case 'top':
-      return 'carrot-up';
+      return 'caret-up';
     case 'bottom':
-      return 'carrot-down';
+      return 'caret-down';
     case 'left':
-      return 'panelLeft';
+      return 'panel-left';
     case 'right':
-      return 'panelRight';
+      return 'panel-right';
     default:
       return notReachable(position);
   }

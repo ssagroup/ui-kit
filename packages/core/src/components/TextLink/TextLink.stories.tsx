@@ -38,8 +38,8 @@ const SIZES: TextLinkSize[] = ['small', 'medium', 'large'];
 const STATES = ['default', 'hover', 'focus', 'disabled'] as const;
 const ICON_OPTIONS = [
   undefined,
-  'carrot-left',
-  'carrot-right',
+  'caret-left',
+  'caret-right',
   'follow-link',
   'link',
   'email',
@@ -111,7 +111,7 @@ export default meta;
 type Story = StoryObj<typeof TextLink>;
 
 export const Default: Story = {
-  args: { startIcon: 'carrot-right', endIcon: 'carrot-right' },
+  args: { startIcon: 'caret-right', endIcon: 'caret-right' },
   render: (args) => (
     <Panel>
       <TextLink {...args} />
@@ -137,8 +137,8 @@ export const SizesAndStates: Story = {
                 href="#"
                 size={size}
                 color={color}
-                startIcon="carrot-right"
-                endIcon="carrot-right"
+                startIcon="caret-right"
+                endIcon="caret-right"
                 disabled={state === 'disabled'}
                 {...{ 'data-pseudo': state }}>
                 Link Text
@@ -159,7 +159,7 @@ export const Icons: Story = {
         <TextLink href="#">Link Text</TextLink>
       </Panel>
       <Panel title="startIcon">
-        <TextLink href="#" startIcon="carrot-left">
+        <TextLink href="#" startIcon="caret-left">
           Back
         </TextLink>
       </Panel>
@@ -169,7 +169,7 @@ export const Icons: Story = {
         </TextLink>
       </Panel>
       <Panel title="both">
-        <TextLink href="#" startIcon="email" endIcon="carrot-right">
+        <TextLink href="#" startIcon="email" endIcon="caret-right">
           Write to us
         </TextLink>
       </Panel>
@@ -207,20 +207,20 @@ export const Colors: Story = {
               href="#"
               color={color}
               startIcon="link"
-              endIcon="carrot-right">
+              endIcon="caret-right">
               Named icons
             </TextLink>
             <TextLink
               href="#"
               color={color}
-              endIcon="carrot-right"
+              endIcon="caret-right"
               {...{ 'data-pseudo': 'hover' }}>
               Hover
             </TextLink>
             <TextLink href="#" color={color} endIcon={<Badge />}>
               Node icon
             </TextLink>
-            <TextLink href="#" color={color} endIcon="carrot-right" disabled>
+            <TextLink href="#" color={color} endIcon="caret-right" disabled>
               Disabled
             </TextLink>
           </Stack>
@@ -238,12 +238,12 @@ export const Underline: Story = {
   render: () => (
     <PanelGrid minWidth={240}>
       <Panel title="underline: true (default)">
-        <TextLink href="#" endIcon="carrot-right">
+        <TextLink href="#" endIcon="caret-right">
           Link Text
         </TextLink>
       </Panel>
       <Panel title="underline: false">
-        <TextLink href="#" endIcon="carrot-right" underline={false}>
+        <TextLink href="#" endIcon="caret-right" underline={false}>
           Link Text
         </TextLink>
       </Panel>
@@ -301,7 +301,7 @@ const WidgetExample = () => (
       <TextLink
         to="/requests"
         size="small"
-        endIcon="carrot-right"
+        endIcon="caret-right"
         underline={false}>
         View all
       </TextLink>
@@ -316,7 +316,7 @@ const PageExample = () => (
   <Panel width={520} title="Detail page">
     <TextLink
       to="/employees"
-      startIcon="carrot-left"
+      startIcon="caret-left"
       color="neutral"
       underline={false}>
       Back to employees

@@ -1,6 +1,6 @@
 import { SVGProps } from '@components/Icon/types';
 
-export const Busket = ({ fill = '#000', size = 24, ...props }: SVGProps) => (
+export const Basket = ({ fill = '#000', size = 24, ...props }: SVGProps) => (
   <svg
     width={`${size}px`}
     height={`${size}px`}
@@ -19,4 +19,4 @@ export const Busket = ({ fill = '#000', size = 24, ...props }: SVGProps) => (
   </svg>
 );
 
-export const ICON_NAME = 'busket';
+export const ICON_NAME = 'basket';

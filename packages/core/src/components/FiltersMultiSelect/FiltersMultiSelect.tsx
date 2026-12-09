@@ -271,9 +271,9 @@ export const FiltersMultiSelect = ({
                   }
                 />
                 {store.open ? (
-                  <Icon name="carrot-up" size={12} />
+                  <Icon name="caret-up" size={12} />
                 ) : (
-                  <Icon name="carrot-down" size={12} />
+                  <Icon name="caret-down" size={12} />
                 )}
               </Wrapper>
             </PopoverTrigger>

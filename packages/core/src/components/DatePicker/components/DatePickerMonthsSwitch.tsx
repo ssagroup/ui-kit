@@ -55,7 +55,7 @@ export const DatePickerMonthsSwitch = () => {
       <C.Button
         endIcon={
           <C.Icon
-            name="carrot-left"
+            name="caret-left"
             size={18}
             tooltip="Previous month"
             color={
@@ -79,7 +79,7 @@ export const DatePickerMonthsSwitch = () => {
       <C.Button
         endIcon={
           <C.Icon
-            name="carrot-right"
+            name="caret-right"
             size={18}
             tooltip="Next month"
             color={

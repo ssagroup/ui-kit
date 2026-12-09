@@ -24,4 +24,4 @@ export const EmailOutlined = ({
   </svg>
 );
 
-export const ICON_NAME = 'emailOutlined';
+export const ICON_NAME = 'email-outlined';

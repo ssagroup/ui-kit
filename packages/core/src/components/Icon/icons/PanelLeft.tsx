@@ -15,4 +15,4 @@ export const PanelLeft = ({ fill = '#000', size = 24, ...props }: SVGProps) => (
   </svg>
 );
 
-export const ICON_NAME = 'panelLeft';
+export const ICON_NAME = 'panel-left';

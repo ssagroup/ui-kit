@@ -49,7 +49,7 @@ const DefaultRow = <TMeta,>({
     </span>
     {hasItems && (
       <button {...toggleProps} css={S.toggle(isExpanded)}>
-        <Icon name="carrot-down" size={S.TOGGLE_SIZE} tooltip="" />
+        <Icon name="caret-down" size={S.TOGGLE_SIZE} tooltip="" />
       </button>
     )}
   </div>

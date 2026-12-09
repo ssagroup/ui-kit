@@ -47,6 +47,32 @@ export const warnDeprecatedProp = (
   );
 };
 
+/**
+ * Emits a deprecation notice for a renamed icon `name`, at most once per name.
+ *
+ * No-op in production builds.
+ *
+ * @example
+ * ```ts
+ * warnDeprecatedIconName('busket', 'basket');
+ * ```
+ */
+export const warnDeprecatedIconName = (
+  deprecatedName: string,
+  replacementName: string,
+): void => {
+  if (!isDevEnvironment()) return;
+
+  const key = `Icon:${deprecatedName}`;
+  if (warnedProps.has(key)) return;
+  warnedProps.add(key);
+
+  console.warn(
+    `[ssa-ui-kit] Icon name "${deprecatedName}" is deprecated. ` +
+      `Use "${replacementName}" instead — "${deprecatedName}" is removed in the next major release.`,
+  );
+};
+
 export interface ResolveDeprecatedPropOptions<T> {
   /** Component name, used in the warning message. */
   component: string;

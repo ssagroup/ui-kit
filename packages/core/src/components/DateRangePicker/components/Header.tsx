@@ -32,8 +32,8 @@ export const Header = () => {
             <C.Icon
               name={
                 calendarType === 'days' || calendarType === 'months'
-                  ? 'carrot-down'
-                  : 'carrot-up'
+                  ? 'caret-down'
+                  : 'caret-up'
               }
               size={16}
               tooltip=""

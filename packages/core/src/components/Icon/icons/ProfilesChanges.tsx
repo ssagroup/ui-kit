@@ -35,4 +35,4 @@ export const ProfilesChanges = ({
   </svg>
 );
 
-export const ICON_NAME = 'profiles-changes';
+export const ICON_NAME = 'profile-changes';

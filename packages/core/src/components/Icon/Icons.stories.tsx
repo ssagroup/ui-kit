@@ -2,7 +2,7 @@ import { css } from '@emotion/react';
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-webpack5';
 import Typography from '@components/Typography/Typography';
-import Icon, { iconsList } from './index';
+import Icon, { deprecatedIconNames, iconsList } from './index';
 import { MapIconsType } from '@components';
 
 export default {
@@ -63,10 +63,10 @@ const ICON_GROUPS: { label: string; icons: string[] }[] = [
     icons: [
       'arrow-down',
       'arrow-up',
-      'carrot-down',
-      'carrot-left',
-      'carrot-right',
-      'carrot-up',
+      'caret-down',
+      'caret-left',
+      'caret-right',
+      'caret-up',
       'plus',
       'minus',
       'cross',
@@ -129,7 +129,7 @@ const ICON_GROUPS: { label: string; icons: string[] }[] = [
       'calendar',
       'calendar-schedule',
       'today',
-      'busket',
+      'basket',
       'copy',
       'copy-link',
       'copy-link-2',
@@ -137,6 +137,8 @@ const ICON_GROUPS: { label: string; icons: string[] }[] = [
       'send',
       'clock',
       'autoscale',
+      'expand',
+      'collapse',
       'reset-axes',
       'reset',
       'filter',
@@ -144,9 +146,9 @@ const ICON_GROUPS: { label: string; icons: string[] }[] = [
       'filter-list',
       'delete',
       'email',
-      'emailOutlined',
+      'email-outlined',
       'lock',
-      'lockOutlined',
+      'lock-outlined',
       'box-select',
       'lasso-select',
       'zoom',
@@ -156,15 +158,16 @@ const ICON_GROUPS: { label: string; icons: string[] }[] = [
       'edit',
       'search',
       'star',
-      'panelLeft',
-      'panelRight',
+      'panel-left',
+      'panel-right',
       'preview',
       'dashboard',
       'phone',
       'tablet',
       'more-info',
-      'addFolder',
-      'moveFolder',
+      'add-comment',
+      'add-folder',
+      'move-folder',
       'folder',
       'camera',
       'history',
@@ -177,11 +180,14 @@ const ICON_GROUPS: { label: string; icons: string[] }[] = [
       'follow-link',
       'save-2',
       'save',
+      'save-filled',
       'signature',
       'picture',
       'upload',
       'log-in',
+      'log-in-outlined',
       'log-out',
+      'log-out-user',
       'import',
       'maximize',
       'change',
@@ -196,23 +202,20 @@ const ICON_GROUPS: { label: string; icons: string[] }[] = [
       'url',
       'building',
       'time-tracking',
-      'assessment',
       'clipboard-assessment',
+      'clipboard-add',
       'clipboard-form',
       'clipboard-report',
       'clipboard-result',
       'clipboard-star',
       'clipboard-summary',
-      'form',
-      'results',
-      'summery',
       'technical-review',
       'salary-reports',
       'assessment-stages',
       'comments-on-achievements',
       'code-review-comments',
       'probation-period',
-      'profiles-changes',
+      'profile-changes',
       'employee-terminated',
       'employee',
       'employee-profile',
@@ -225,6 +228,7 @@ const ICON_GROUPS: { label: string; icons: string[] }[] = [
       'export',
       'inventory',
       'documents',
+      'invoice',
       'certification',
       'certification-expiring',
       'language',
@@ -255,6 +259,12 @@ const ICON_GROUPS: { label: string; icons: string[] }[] = [
       'non-billable',
       'recruitment-team',
       'clear',
+      'user-settings',
+      'weather',
+      'person',
+      'csv',
+      'shopping-cart',
+      'fire',
       'list',
       'columns',
       'womens-day',
@@ -296,6 +306,21 @@ const ICON_GROUPS: { label: string; icons: string[] }[] = [
     ],
   },
 ];
+
+// Current name -> the old name(s) it replaced, shown under the icon and
+// matched by search so people looking for an old name still find it.
+const formerNames = Object.entries(deprecatedIconNames).reduce<
+  Record<string, string[]>
+>((res, [oldName, newName]) => {
+  (res[newName] ??= []).push(oldName);
+  return res;
+}, {});
+
+const matchesQuery = (name: string, query: string) =>
+  name.includes(query) ||
+  (formerNames[name] ?? []).some((oldName) =>
+    oldName.toLowerCase().includes(query),
+  );
 
 const iconsSet = new Set(iconsList);
 const namedIconsSet = new Set(ICON_GROUPS.flatMap((g) => g.icons));
@@ -373,7 +398,7 @@ const IconsGrid = (args: Parameters<typeof Icon>[0]) => {
     return groups
       .map((g) => ({
         ...g,
-        icons: g.icons.filter((name) => name.includes(query)),
+        icons: g.icons.filter((name) => matchesQuery(name, query)),
       }))
       .filter((g) => g.icons.length > 0);
   })();
@@ -481,10 +506,7 @@ const IconsGrid = (args: Parameters<typeof Icon>[0]) => {
                   onClick={() => copyToClipboard(iconName)}>
                   <Icon
                     name={iconName as keyof MapIconsType}
-                    size={
-                      args.size &&
-                      (iconName === 'robot' ? args.size * 2 : args.size)
-                    }
+                    size={args.size}
                     color={args.color}
                     tooltip={
                       args.tooltip ? `${args.tooltip} - ${iconName}` : undefined
@@ -502,6 +524,16 @@ const IconsGrid = (args: Parameters<typeof Icon>[0]) => {
                     }>
                     {copiedIcon === iconName ? 'Copied!' : iconName}
                   </Typography>
+                  {formerNames[iconName] && (
+                    <span
+                      css={css`
+                        font-size: 11px;
+                        color: #9ca3af;
+                        text-align: center;
+                      `}>
+                      was: {formerNames[iconName].join(', ')}
+                    </span>
+                  )}
                 </div>
               ))}
             </div>

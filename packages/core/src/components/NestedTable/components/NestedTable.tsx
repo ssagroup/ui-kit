@@ -78,8 +78,8 @@ const withExpander = (widths?: number[]) =>
  * // Start collapsed, with custom toggle icons
  * <NestedTable
  *   defaultCollapsed
- *   collapsedIconName="carrot-right"
- *   expandedIconName="carrot-down">
+ *   collapsedIconName="caret-right"
+ *   expandedIconName="caret-down">
  *   {groups}
  * </NestedTable>
  * ```

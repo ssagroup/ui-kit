@@ -1,10 +1,6 @@
 import { SVGProps } from '@components/Icon/types';
 
-export const CarrotDown = ({
-  fill = '#000',
-  size = 24,
-  ...props
-}: SVGProps) => (
+export const CaretDown = ({ fill = '#000', size = 24, ...props }: SVGProps) => (
   <svg
     width={`${size}px`}
     height={`${size}px`}
@@ -23,4 +19,4 @@ export const CarrotDown = ({
   </svg>
 );
 
-export const ICON_NAME = 'carrot-down';
+export const ICON_NAME = 'caret-down';

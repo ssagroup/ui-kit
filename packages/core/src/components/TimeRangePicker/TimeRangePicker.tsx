@@ -266,7 +266,7 @@ const TimeRangePickerInner = (
             onMouseDown={handleControlMouseDown}>
             <S.SideInput {...sideInputProps('start')} />
             <S.Separator className={classNames?.separator} aria-hidden>
-              <Icon name="carrot-right" size={16} color={iconColor} />
+              <Icon name="caret-right" size={16} color={iconColor} />
             </S.Separator>
             <S.SideInput {...sideInputProps('end')} />
             {showIcon && (

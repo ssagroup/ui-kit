@@ -9,9 +9,9 @@ education|education 1
 maximize|fulscreen
 user|Circle User
 certification|certificates
-carrot-down|Arrow Down
-carrot-up|Arrow Up
-carrot-left|Arrow Left
-carrot-right|Arrow Right
+caret-down|Arrow Down
+caret-up|Arrow Up
+caret-left|Arrow Left
+caret-right|Arrow Right
 plus|Add
 cross|Close

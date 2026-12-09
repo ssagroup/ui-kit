@@ -27,7 +27,7 @@ export const NavContentToggle = ({
           cursor: 'pointer',
         }}>
         <Icon
-          name={isChecked ? 'carrot-left' : 'carrot-right'}
+          name={isChecked ? 'caret-left' : 'caret-right'}
           color={theme === 'default' ? '#000' : globalTheme.colors.greyDarker}
           size={14}
           tooltip={showIconTooltip ? undefined : ''}

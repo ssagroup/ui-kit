@@ -1,6 +1,7 @@
 import { css, SerializedStyles } from '@emotion/react';
 import Icon from '@components/Icon';
-import { iconsList } from '@components/Icon';
+import { deprecatedIconNames, iconsList } from '@components/Icon';
+import { resetDeprecationWarnings } from '@utils/deprecation';
 import { MapIconsType } from './types';
 
 const renderIcon = (
@@ -94,5 +95,52 @@ describe('Icons', () => {
 
     expect(container.querySelector('svg')).toBeInTheDocument();
     expect(container.querySelector('svg title')).not.toBeInTheDocument();
+  });
+
+  describe('deprecated names', () => {
+    const entries = Object.entries(deprecatedIconNames) as Array<
+      [keyof MapIconsType, keyof MapIconsType]
+    >;
+    let warnSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      resetDeprecationWarnings();
+      warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+      warnSpy.mockRestore();
+    });
+
+    it('maps every old name to an existing icon, and no old name is still current', () => {
+      entries.forEach(([oldName, newName]) => {
+        expect(iconsList).toContain(newName);
+        expect(iconsList).not.toContain(oldName);
+      });
+    });
+
+    it.each(entries)('renders "%s" as "%s"', (oldName, newName) => {
+      const { container: oldContainer } = render(<Icon name={oldName} />);
+      const { container: newContainer } = render(<Icon name={newName} />);
+
+      expect(oldContainer.innerHTML).not.toBe('');
+      expect(oldContainer.innerHTML).toBe(newContainer.innerHTML);
+    });
+
+    it('warns once per old name, naming the replacement', () => {
+      render(<Icon name="busket" />);
+      render(<Icon name="busket" />);
+
+      expect(warnSpy).toHaveBeenCalledTimes(1);
+      expect(warnSpy).toHaveBeenCalledWith(
+        expect.stringContaining('"busket" is deprecated. Use "basket"'),
+      );
+    });
+
+    it('does not warn for current names', () => {
+      render(<Icon name="basket" />);
+
+      expect(warnSpy).not.toHaveBeenCalled();
+    });
   });
 });

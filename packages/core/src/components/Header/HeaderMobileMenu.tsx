@@ -117,7 +117,7 @@ export const HeaderMobileMenu = ({
           {icon}
           {label}
           <span className="ssa-tree__toggle" css={S.mobileToggle(isExpanded)}>
-            <Icon name="carrot-down" size={20} color="currentColor" />
+            <Icon name="caret-down" size={20} color="currentColor" />
           </span>
         </button>
       );

@@ -157,7 +157,7 @@ export const NavTree = ({
     // action. Its ARIA moves up to the header itself.
     const chevron = hasItems ? (
       <button {...toggleProps} tabIndex={-1} css={S.NavToggle(isExpanded)}>
-        <Icon name="carrot-down" size={20} tooltip="" />
+        <Icon name="caret-down" size={20} tooltip="" />
       </button>
     ) : null;
 

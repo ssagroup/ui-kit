@@ -88,7 +88,7 @@ export const DataTableColumnPicker = <Row,>({
         <Button
           size="small"
           variant="secondary"
-          endIcon={<Icon name="carrot-down" size={12} />}
+          endIcon={<Icon name="caret-down" size={12} />}
           className={className}>
           {label}
         </Button>

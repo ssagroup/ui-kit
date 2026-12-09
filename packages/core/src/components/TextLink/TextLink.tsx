@@ -58,7 +58,7 @@ const renderIcon = (icon: TextLinkIcon, size: TextLinkSize) =>
  *
  * @example
  * ```tsx
- * <TextLink to="/settings" endIcon="carrot-right">Settings</TextLink>
+ * <TextLink to="/settings" endIcon="caret-right">Settings</TextLink>
  * ```
  *
  * @example

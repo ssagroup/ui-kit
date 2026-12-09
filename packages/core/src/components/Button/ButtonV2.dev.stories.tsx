@@ -297,7 +297,7 @@ const showDeleted = false as boolean;
 
 const plus = <Icon name="plus" size={14} color="currentColor" />;
 const cross = <Icon name="cross" size={12} color="currentColor" />;
-const basket = <Icon name="busket" size={16} color="currentColor" />;
+const basket = <Icon name="basket" size={16} color="currentColor" />;
 const download = <Icon name="excel-download" size={16} color="currentColor" />;
 
 // ---------------------------------------------------------------------------
@@ -815,7 +815,7 @@ const DisclosureToggle = () => {
         onClick={() => setOpen(!open)}
         endIcon={
           <Icon
-            name={open ? 'carrot-up' : 'carrot-down'}
+            name={open ? 'caret-up' : 'caret-down'}
             size={12}
             color="currentColor"
           />

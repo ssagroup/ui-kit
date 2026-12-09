@@ -497,11 +497,7 @@ export const DayView = ({
             css={S.backButton(theme)}
             aria-label="Back to month"
             onClick={backToMonth}>
-            <Icon
-              name="carrot-left"
-              size={16}
-              color={theme.colors.greyDarker}
-            />
+            <Icon name="caret-left" size={16} color={theme.colors.greyDarker} />
           </button>
         )}
         {header === 'weekday' ? (

@@ -1,5 +1,6 @@
 import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
 import * as IconsStories from './Icons.stories';
+import { deprecatedIconNames } from './index';
 
 <Meta of={IconsStories} />
 
@@ -23,6 +24,35 @@ The grid below lists all available icon names. New icons added to the library ap
 
 <Canvas />
 <Controls />
+
+## Renamed icons
+
+Some icons were renamed to fix typos and to match the design file's kebab-case names. The old names still render the same icon, so nothing breaks, but in development they log a one-time console warning:
+
+```
+[ssa-ui-kit] Icon name "busket" is deprecated. Use "basket" instead — "busket" is removed in the next major release.
+```
+
+Switch to the new name when you see it. Old names are removed in the next major release. The grid above shows each renamed icon's old name under it, and searching by an old name finds the icon.
+
+<table>
+  <thead>
+    <tr>
+      <th>Old name (deprecated)</th>
+      <th>New name</th>
+    </tr>
+  </thead>
+  <tbody>
+    {Object.entries(deprecatedIconNames).map(([oldName, newName]) => (
+      <tr key={oldName}>
+        <td><code>{oldName}</code></td>
+        <td><code>{newName}</code></td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+
+The full map is exported as `deprecatedIconNames` from `@ssa-ui-kit/core` if you want to script the migration.
 
 ## Color / Fill
 

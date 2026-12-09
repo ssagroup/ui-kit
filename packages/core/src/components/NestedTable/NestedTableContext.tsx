@@ -2,8 +2,8 @@ import { createContext, useMemo } from 'react';
 import { NestedTableContextValue } from './types';
 
 export const NestedTableContext = createContext<NestedTableContextValue>({
-  collapsedIconName: 'carrot-up',
-  expandedIconName: 'carrot-down',
+  collapsedIconName: 'caret-up',
+  expandedIconName: 'caret-down',
   defaultCollapsed: false,
   opaqueCells: false,
   isResizable: false,
@@ -11,8 +11,8 @@ export const NestedTableContext = createContext<NestedTableContextValue>({
 
 export const NestedTableProvider = ({
   children,
-  collapsedIconName = 'carrot-up',
-  expandedIconName = 'carrot-down',
+  collapsedIconName = 'caret-up',
+  expandedIconName = 'caret-down',
   defaultCollapsed = false,
   opaqueCells = false,
   isResizable = false,

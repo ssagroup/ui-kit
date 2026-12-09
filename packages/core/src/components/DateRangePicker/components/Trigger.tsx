@@ -65,7 +65,7 @@ export const Trigger = () => {
             className={classNames?.trigger?.inputFrom}
           />
           <C.Icon
-            name="carrot-right"
+            name="caret-right"
             size={16}
             color={disabled ? theme.colors.grey : theme.colors.greyDarker}
             className={classNames?.trigger?.arrowIcon}

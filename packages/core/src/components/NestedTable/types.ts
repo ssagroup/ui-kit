@@ -4,9 +4,9 @@ import { TableProps } from '@components/Table/types';
 import { TableCellHeaderProps } from '@components/TableCellHeader/types';
 
 export type NestedTableContextType = {
-  /** Toggle icon shown while a group is collapsed. @default 'carrot-up' */
+  /** Toggle icon shown while a group is collapsed. @default 'caret-up' */
   collapsedIconName?: IconProps['name'];
-  /** Toggle icon shown while a group is expanded. @default 'carrot-down' */
+  /** Toggle icon shown while a group is expanded. @default 'caret-down' */
   expandedIconName?: IconProps['name'];
   /**
    * Whether groups start collapsed. Applies to every group in the table; a

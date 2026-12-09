@@ -27,4 +27,4 @@ export const LockOutlined = ({
   </svg>
 );
 
-export const ICON_NAME = 'lockOutlined';
+export const ICON_NAME = 'lock-outlined';

@@ -38,7 +38,7 @@ export const ExpanderCell = ({
         aria-expanded={isExpanded}
         aria-label={isExpanded ? 'Collapse row' : 'Expand row'}
         onClick={onToggle}>
-        <Icon name={isExpanded ? 'carrot-down' : 'carrot-right'} size={12} />
+        <Icon name={isExpanded ? 'caret-down' : 'caret-right'} size={12} />
       </button>
     )}
   </TableCell>

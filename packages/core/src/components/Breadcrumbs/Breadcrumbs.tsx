@@ -12,7 +12,7 @@ import { collapseItems } from './utils';
 import * as styles from './styles';
 
 const DefaultSeparator = (
-  <Icon name="carrot-right" size={14} color={theme.colors.greyDarker80} />
+  <Icon name="caret-right" size={14} color={theme.colors.greyDarker80} />
 );
 
 /**

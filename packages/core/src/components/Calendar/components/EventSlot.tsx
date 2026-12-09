@@ -57,7 +57,7 @@ const DefaultEventSlot = ({
     <span css={S.slotContent}>
       <span css={S.slotMain}>
         {item.dayOfSpan > 1 && (
-          <Icon name="carrot-left" size={12} color={chevronColor} />
+          <Icon name="caret-left" size={12} color={chevronColor} />
         )}
         {!item.allDay && item.dayOfSpan === 1 && (
           <span css={S.slotTime}>{formatTime(item.start, timeFormat)}</span>
@@ -69,7 +69,7 @@ const DefaultEventSlot = ({
           </span>
         )}
         {item.dayOfSpan < item.spanDays && (
-          <Icon name="carrot-right" size={12} color={chevronColor} />
+          <Icon name="caret-right" size={12} color={chevronColor} />
         )}
       </span>
       {hasContent(event.trailing) && (

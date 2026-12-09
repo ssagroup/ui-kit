@@ -53,8 +53,8 @@ export const DatePickerHeader = () => {
               name={
                 calendarType === CALENDAR_TYPE.DAYS ||
                 calendarType === CALENDAR_TYPE.MONTHS
-                  ? 'carrot-down'
-                  : 'carrot-up'
+                  ? 'caret-down'
+                  : 'caret-up'
               }
               size={16}
               tooltip=""

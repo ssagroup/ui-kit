@@ -69,7 +69,7 @@ export const YearsMonthsSwitch = () => {
       <C.Button
         endIcon={
           <C.Icon
-            name="carrot-left"
+            name="caret-left"
             size={18}
             tooltip={`Previous ${rangePickerType === 'days' ? 'month' : 'year'}`}
             color={
@@ -92,7 +92,7 @@ export const YearsMonthsSwitch = () => {
       <C.Button
         endIcon={
           <C.Icon
-            name="carrot-right"
+            name="caret-right"
             size={18}
             tooltip={`Next ${rangePickerType === 'days' ? 'month' : 'year'}`}
             color={

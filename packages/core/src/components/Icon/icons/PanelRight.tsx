@@ -19,4 +19,4 @@ export const PanelRight = ({
   </svg>
 );
 
-export const ICON_NAME = 'panelRight';
+export const ICON_NAME = 'panel-right';

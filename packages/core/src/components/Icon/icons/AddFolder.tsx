@@ -23,4 +23,4 @@ export const AddFolder = ({ fill = '#000', size = 24, ...props }: SVGProps) => (
   </svg>
 );
 
-export const ICON_NAME = 'addFolder';
+export const ICON_NAME = 'add-folder';

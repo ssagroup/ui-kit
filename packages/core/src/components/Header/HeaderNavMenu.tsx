@@ -146,7 +146,7 @@ const NavGroup = ({
         {renderItemIcon(item.icon, ICON_SIZE)}
         <span>{item.label}</span>
         <Icon
-          name={nested ? 'carrot-right' : 'carrot-down'}
+          name={nested ? 'caret-right' : 'caret-down'}
           size={ICON_SIZE}
           color="currentColor"
         />
