@@ -228,6 +228,7 @@ export const Typeahead = ({
   onClearAll,
   onRemoveSelectedClick,
   renderOption,
+  chipColors,
 }: TypeaheadProps) => {
   const popoverZIndex = useZIndex('popover', 1100);
   const isTypeaheadDisabled = resolveDisabled(
@@ -277,6 +278,7 @@ export const Typeahead = ({
     onRemoveSelectedClick,
     onClearAll,
     label,
+    chipColors,
   });
 
   // Input renders its control with this id.

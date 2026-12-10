@@ -241,6 +241,36 @@ export const getReadableColor = (
 };
 
 /**
+ * Darkens `color` in small lightness steps until it reaches `minRatio` WCAG
+ * contrast against `bgColor`, keeping its hue — e.g. turquoise text on a
+ * near-white tint becomes a deep teal instead of an unreadable light one.
+ * Colours that already pass come back unchanged; colours that can't be read
+ * come back as they are.
+ *
+ * @param color - The text/icon colour to make readable.
+ * @param bgColor - The background it sits on. Defaults to white.
+ * @param minRatio - Contrast to reach. Defaults to 4.5 (WCAG AA body text).
+ */
+export const ensureContrast = (
+  color: string,
+  bgColor = 'rgb(255, 255, 255)',
+  minRatio = 4.5,
+): string => {
+  const bg = parseRgb(bgColor);
+  if (!bg || !parseRgb(color)) return color;
+  const bgL = getRelativeLuminance(bg);
+
+  let current = color;
+  // 20 steps of 5 points take any lightness to black.
+  for (let step = 0; step < 20; step++) {
+    const rgb = parseRgb(current)!;
+    if (getContrastRatio(getRelativeLuminance(rgb), bgL) >= minRatio) break;
+    current = darkenColor(current, 0.05);
+  }
+  return current;
+};
+
+/**
  * Mixes a colour with white, keeping `weight` (0-1) of the colour, as a solid
  * `rgb()` string. Gives a pale tint of any colour, such as a light circle
  * behind an icon.

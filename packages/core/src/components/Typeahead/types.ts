@@ -15,6 +15,22 @@ export type TypeaheadValue = string | number;
 export type TypeaheadOptionProps = Record<string, TypeaheadValue>;
 
 /**
+ * How selected chips are coloured in multiple mode:
+ * - `'auto'`: each value gets a colour from the built-in palette
+ *   (`TYPEAHEAD_AUTO_CHIP_COLORS`), picked by hashing the value — the same
+ *   value always gets the same colour, but two values may share one.
+ * - an array of colours: the same, picked from your palette. Each entry is a
+ *   Chip colour (`'primary'`, `'success'`…), a theme colour key or a CSS colour.
+ * - a function: return the colour for a value, or `undefined` for a grey chip.
+ *
+ * A `color` set on a `TypeaheadOption` always wins.
+ */
+export type TypeaheadChipColors =
+  | 'auto'
+  | readonly string[]
+  | ((value: TypeaheadValue, label: string | undefined) => string | undefined);
+
+/**
  * Props for the Typeahead component
  *
  * An advanced autocomplete component with search-as-you-type functionality.
@@ -269,6 +285,15 @@ export interface TypeaheadProps {
     input: string;
     label: string;
   }) => React.ReactNode;
+
+  /**
+   * Colours the selected chips in multiple mode, styled like an outlined
+   * `Chip`. Pass `'auto'`, your own list of colours, or a function — see
+   * `TypeaheadChipColors`. A `color` on a `TypeaheadOption` overrides it.
+   * Custom values (from `allowCustomValues`) keep their blue style.
+   * Leave unset for grey chips.
+   */
+  chipColors?: TypeaheadChipColors;
 }
 
 /**
@@ -304,6 +329,7 @@ export type UseTypeaheadProps = Pick<
   | 'searchByGroup'
   | 'allowCustomValues'
   | 'label'
+  | 'chipColors'
 >;
 
 /**
@@ -362,6 +388,13 @@ export interface TypeaheadItemProps extends CommonProps {
    * Avatar or icon to display before the option content
    */
   avatar?: React.ReactNode;
+
+  /**
+   * Colour of this option's chip once selected (multiple mode): a Chip colour
+   * (`'primary'`, `'success'`…), a theme colour key or a CSS colour. Wins
+   * over the Typeahead's `chipColors`.
+   */
+  color?: string;
 
   /**
    * Click handler for the option

@@ -318,11 +318,20 @@ describe('Chip', () => {
 
   describe('Custom colors', () => {
     it('uses a hex color for border and text in outlined', () => {
-      render(<Chip label="Hex" color="#ff8a00" variant="outlined" />);
+      render(<Chip label="Hex" color="#2465e3" variant="outlined" />);
 
       const chip = screen.getByText('Hex').closest('div');
+      expect(chip).toHaveStyleRule('border', '1px solid #2465e3');
+      expect(chip).toHaveStyleRule('color', '#2465e3');
+    });
+
+    it('darkens outlined text that would be unreadable on its tint', () => {
+      render(<Chip label="Light" color="#ff8a00" variant="outlined" />);
+
+      const chip = screen.getByText('Light').closest('div');
       expect(chip).toHaveStyleRule('border', '1px solid #ff8a00');
-      expect(chip).toHaveStyleRule('color', '#ff8a00');
+      expect(chip).not.toHaveStyleRule('color', '#ff8a00');
+      expect(chip).toHaveStyleRule('color', expect.stringMatching(/^rgb\(/));
     });
 
     it('resolves a theme color key and picks readable filled text', () => {

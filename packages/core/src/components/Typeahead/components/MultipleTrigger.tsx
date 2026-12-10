@@ -7,6 +7,7 @@ import Tooltip from '@components/Tooltip';
 import TooltipTrigger from '@components/TooltipTrigger';
 import TooltipContent from '@components/TooltipContent';
 import { Counter } from '@components/Counter';
+import { getVariantColors } from '@components/Chip/helpers';
 import * as S from '../styles';
 import { useTypeaheadContext } from '../Typeahead.context';
 import {
@@ -16,6 +17,7 @@ import {
   useVisibleCount,
 } from '../singleLine';
 import { TypeaheadValue } from '../types';
+import { getTypeaheadChipColor } from '../utils';
 
 const SelectedItem = ({
   selectedItem,
@@ -40,12 +42,20 @@ const SelectedItem = ({
       asText(currentOption.value))
     : String(selectedItem);
   const avatar = currentOption?.avatar;
+  // Custom values keep their blue style: it is what marks them as typed in.
+  const chipColor = isCustomValue
+    ? undefined
+    : getTypeaheadChipColor(selectedItem, currentOption, context.chipColors);
+  const colored = chipColor
+    ? getVariantColors(theme, 'outlined', chipColor, !!context.isDisabled)
+    : undefined;
 
   const label = (
     <S.TypeaheadItemLabel
       isDisabled={context.isDisabled}
       isCustomValue={isCustomValue}
-      singleLine={singleLine}>
+      singleLine={singleLine}
+      css={colored && { color: colored.iconColor }}>
       {optionText}
     </S.TypeaheadItemLabel>
   );
@@ -59,7 +69,9 @@ const SelectedItem = ({
       isOutOfFlow={isOutOfFlow}
       canShrink={canShrink}
       aria-hidden={isOutOfFlow || undefined}
-      data-typeahead-chip={singleLine || undefined}>
+      data-typeahead-chip={singleLine || undefined}
+      data-chip-color={chipColor}
+      css={colored?.chipStyles}>
       {avatar && (
         <S.TypeaheadItemAvatar data-testid="typeahead-item-avatar">
           {avatar}
@@ -95,11 +107,13 @@ const SelectedItem = ({
             tooltip="Remove"
             size={12}
             color={
-              context.isDisabled
-                ? theme.colors.grey
-                : isCustomValue
-                  ? theme.palette.primary.main
-                  : theme.colors.greyDarker
+              colored
+                ? colored.iconColor
+                : context.isDisabled
+                  ? theme.colors.grey
+                  : isCustomValue
+                    ? theme.palette.primary.main
+                    : theme.colors.greyDarker
             }
             css={{
               '& path': {

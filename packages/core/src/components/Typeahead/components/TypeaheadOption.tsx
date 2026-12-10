@@ -23,8 +23,10 @@ export const TypeaheadOption = ({
   // `disabled` is the supported spelling, but the styled <li> below would
   // forward it to the DOM, where it is not valid on an <li>. useTypeahead has
   // already resolved it into `isDisabled`, which emotion filters out.
+  // `color` only colours the selected chip, so it stays off the <li> too.
   const optionProps = { ...rest };
   delete optionProps.disabled;
+  delete optionProps.color;
 
   const tooltipText =
     asText(children) ?? asText(rest.label) ?? asText(rest.value);

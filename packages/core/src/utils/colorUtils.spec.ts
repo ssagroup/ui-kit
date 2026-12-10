@@ -1,4 +1,4 @@
-import { darkenColor, getReadableColor } from './colorUtils';
+import { darkenColor, ensureContrast, getReadableColor } from './colorUtils';
 
 const WHITE = 'rgba(255, 255, 255, 1)';
 const DARK = 'rgba(43, 45, 49, 1)';
@@ -84,6 +84,26 @@ describe('colorUtils', () => {
     it('rejects colours the canvas ignores', () => {
       expect(utils.getReadableColor('not-a-colour')).toBe(DARK);
       expect(utils.darkenColor('var(--brand)')).toBe('var(--brand)');
+    });
+  });
+
+  describe('ensureContrast', () => {
+    it('keeps a colour that already reaches 4.5:1 on white', () => {
+      expect(ensureContrast('rgb(14, 75, 193)')).toBe('rgb(14, 75, 193)');
+    });
+
+    it('darkens a light colour until it is readable, keeping its hue', () => {
+      const result = ensureContrast('#41bbbb');
+      expect(result).not.toBe('#41bbbb');
+      // Teal: green and blue still equal and above red.
+      const [r, g, b] = result.match(/\d+/g)!.map(Number);
+      expect(g).toBe(b);
+      expect(g).toBeGreaterThan(r);
+      expect(getReadableColor(result)).toBe(WHITE);
+    });
+
+    it('returns colours it cannot read unchanged', () => {
+      expect(ensureContrast('var(--brand)')).toBe('var(--brand)');
     });
   });
 });

@@ -1,6 +1,6 @@
 import { css, Theme } from '@emotion/react';
 import { ColorsKeys } from '@global-types/emotion';
-import { getReadableColor } from '@utils/colorUtils';
+import { ensureContrast, getReadableColor } from '@utils/colorUtils';
 import { ChipColor, ChipProps } from './types';
 import { filled, outlined, filledDisabled, outlinedDisabled } from './styles';
 import { VARIANTS, COLORS, OUTLINED_BG_OPACITY } from './constants';
@@ -22,8 +22,9 @@ const isSemanticColor = (theme: Theme, color: string): color is SemanticColor =>
   color in colorMap(theme);
 
 /**
- * A theme color key or CSS color: one color for border, tint and text, the
- * filled text picked for contrast — as FloatingActionButton does.
+ * A theme color key or CSS color: one color for border and tint, the filled
+ * text picked for contrast — as FloatingActionButton does. The outlined text
+ * is the same hue, darkened until readable (see getVariantColorBlock).
  */
 const customColorConfig = (theme: Theme, color: string): ColorConfig => {
   const main = (theme.colors[color as ColorsKeys] as string) ?? color;
@@ -66,6 +67,13 @@ export const colorMap = (theme: Theme): Record<SemanticColor, ColorConfig> => ({
   },
 });
 
+/**
+ * Outlined text sits on an 8% tint, so near white: darken the colour's dark
+ * shade until it reaches AA contrast. Shades that already pass are unchanged.
+ */
+const getOutlinedTextColor = (config: ColorConfig) =>
+  ensureContrast(config.dark);
+
 const getVariantColorBlock = (
   theme: Theme,
   variant: 'filled' | 'outlined',
@@ -74,6 +82,7 @@ const getVariantColorBlock = (
   isClickable: boolean,
 ) => {
   if (variant === VARIANTS.OUTLINED) {
+    const text = getOutlinedTextColor(config);
     const bgDefault = `color-mix(in srgb, ${config.bg} ${OUTLINED_BG_OPACITY.DEFAULT * 100}%, transparent)`;
     const bgHover = `color-mix(in srgb, ${config.bg} ${OUTLINED_BG_OPACITY.HOVER * 100}%, transparent)`;
     const bgActive = `color-mix(in srgb, ${config.bg} ${OUTLINED_BG_OPACITY.ACTIVE * 100}%, transparent)`;
@@ -82,7 +91,7 @@ const getVariantColorBlock = (
     return css`
       background-color: ${disabled ? bgDisabled : bgDefault};
       border: 1px solid ${config.main};
-      color: ${config.dark};
+      color: ${text};
       transition: background-color 0.2s ease;
       ${disabled ? 'opacity: 0.5;' : ''}
       ${!disabled && isClickable
@@ -144,7 +153,7 @@ export const getVariantColors = (
   );
 
   const iconColor = (() => {
-    if (variantKey === VARIANTS.OUTLINED) return palette.dark;
+    if (variantKey === VARIANTS.OUTLINED) return getOutlinedTextColor(palette);
     return palette.darkText
       ? theme.colors.greyDarker
       : (theme.colors.white as string);

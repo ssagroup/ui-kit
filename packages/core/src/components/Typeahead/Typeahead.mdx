@@ -83,6 +83,28 @@ const LanguageField = () => {
 
 <Canvas of={TypeaheadStories.Groups} />
 
+## Chip colours
+
+- `chipColors` colours the selected chips in multiple mode, styled like an outlined `Chip`. Without it, chips stay grey.
+- `chipColors="auto"` picks from a built-in palette (`TYPEAHEAD_AUTO_CHIP_COLORS`: primary, success, warning, purple, turquoise). The pick is a hash of the value, so a value keeps its colour across renders, pages and selection order. Two values can share a colour.
+- `chipColors={['purple', '#41bbbb', …]}` does the same with your palette. Each entry is a Chip colour (`primary`, `success`…), a theme colour key or a CSS colour.
+- `chipColors={(value, label) => colour}` decides per value. Return `undefined` for a grey chip.
+- `color` on a `TypeaheadOption` sets that option's chip colour and wins over `chipColors`. Use it when the colour means something, like a status.
+- Custom values (`allowCustomValues`) keep their blue style, so they still read as typed in.
+- Chip text is the colour darkened until it is readable on the chip's tint.
+
+```tsx
+<Typeahead name="teams" label="Teams" isMultiple chipColors="auto">
+  {teams.map((team) => (
+    <TypeaheadOption key={team} value={team} label={team}>
+      {team}
+    </TypeaheadOption>
+  ))}
+</Typeahead>
+```
+
+<Canvas of={TypeaheadStories.ChipColors} />
+
 ## Label
 
 - `label` sits above the field and names the combobox. `helperText` sits below it and is replaced by the error message when there is one.

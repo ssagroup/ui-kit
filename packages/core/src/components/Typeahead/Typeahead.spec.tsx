@@ -6,7 +6,11 @@ import Avatar, { AvatarSizes } from '@components/Avatar';
 import { Typeahead } from './Typeahead';
 import { TypeaheadOption } from '@components';
 import { TypeaheadOptionGroup } from './components/TypeaheadOptionGroup';
-import { highlightInputMatch } from './utils';
+import {
+  getTypeaheadChipColor,
+  highlightInputMatch,
+  TYPEAHEAD_AUTO_CHIP_COLORS,
+} from './utils';
 import { getStorybookAvatar } from '@storybook-assets/avatars';
 
 type Item = { id: number; value: string; label?: string };
@@ -344,6 +348,67 @@ describe('Typeahead Component', () => {
 
       const avatars = screen.getAllByTestId('typeahead-option-avatar');
       expect(avatars).toHaveLength(managerOptions.length);
+    });
+  });
+
+  describe('chipColors', () => {
+    const chipOf = (text: string) =>
+      screen.getByText(text).closest('[data-chip-color]');
+
+    it('leaves chips grey without chipColors', () => {
+      setup({ isMultiple: true, defaultValue: [1] });
+      expect(chipOf('First')).toBeNull();
+    });
+
+    it('gives each value a stable colour from the auto palette', () => {
+      const { unmount } = setup({
+        isMultiple: true,
+        defaultValue: [1, 2],
+        chipColors: 'auto',
+      });
+      const first = chipOf('First')?.getAttribute('data-chip-color');
+      expect(TYPEAHEAD_AUTO_CHIP_COLORS).toContain(first);
+      unmount();
+
+      // Selection order doesn't matter, only the value.
+      setup({ isMultiple: true, defaultValue: [2, 1], chipColors: 'auto' });
+      expect(chipOf('First')).toHaveAttribute('data-chip-color', first);
+    });
+
+    it('lets an option color win over chipColors', () => {
+      setup({
+        isMultiple: true,
+        defaultValue: [1],
+        chipColors: ['success'],
+        children: (
+          <TypeaheadOption value={1} label="First" color="#7b47eb">
+            First
+          </TypeaheadOption>
+        ),
+      });
+      expect(chipOf('First')).toHaveAttribute('data-chip-color', '#7b47eb');
+      // The colour stays off the option's DOM node.
+      expect(document.querySelector('li[color]')).toBeNull();
+    });
+
+    it('keeps custom values uncoloured', () => {
+      setup({
+        isMultiple: true,
+        allowCustomValues: true,
+        defaultValue: ['typed'],
+        chipColors: 'auto',
+      });
+      expect(chipOf('typed')).toBeNull();
+    });
+
+    it('resolves colours through a palette or a function', () => {
+      expect(getTypeaheadChipColor(1, undefined, ['red'])).toBe('red');
+      expect(getTypeaheadChipColor(1, undefined, [])).toBeUndefined();
+      const pick = jest.fn(() => 'error');
+      expect(getTypeaheadChipColor(3, { value: 3, label: 'Three' }, pick)).toBe(
+        'error',
+      );
+      expect(pick).toHaveBeenCalledWith(3, 'Three');
     });
   });
 

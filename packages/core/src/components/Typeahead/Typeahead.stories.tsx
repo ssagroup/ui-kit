@@ -52,6 +52,7 @@ export const DOCUMENTED_TYPEAHEAD_PROPS = [
   'autoSelect',
   'allowCustomValues',
   'searchByGroup',
+  'chipColors',
 ];
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
@@ -115,6 +116,23 @@ const skillGroups = [
 ];
 
 const countries = ['Germany', 'Poland', 'Ukraine', 'United Kingdom'];
+
+const tags = [
+  'Design',
+  'Frontend',
+  'Backend',
+  'QA',
+  'DevOps',
+  'Data',
+  'Mobile',
+];
+
+const ticketStatuses = [
+  { value: 'open', label: 'Open', color: 'primary' },
+  { value: 'in-progress', label: 'In progress', color: 'warning' },
+  { value: 'blocked', label: 'Blocked', color: 'error' },
+  { value: 'done', label: 'Done', color: 'success' },
+];
 
 const requiredError: FieldError = {
   type: 'required',
@@ -239,6 +257,7 @@ const meta: Meta<typeof Typeahead> = {
     autoSelect: true,
     allowCustomValues: false,
     searchByGroup: false,
+    chipColors: undefined,
   },
   argTypes: {
     isMultiple: { control: 'boolean' },
@@ -254,6 +273,12 @@ const meta: Meta<typeof Typeahead> = {
     autoSelect: { control: 'boolean' },
     allowCustomValues: { control: 'boolean' },
     searchByGroup: { control: 'boolean' },
+    chipColors: {
+      control: 'select',
+      options: [undefined, 'auto'],
+      description:
+        "Chip colours in multiple mode: 'auto', a list of colours or a function.",
+    },
   },
 };
 
@@ -422,6 +447,80 @@ export const Groups: Story = {
           isMultiple
           searchByGroup>
           {groupOptions(true)}
+        </Typeahead>
+      </Panel>
+    </PanelRow>
+  ),
+};
+
+// ─── Chip colours ─────────────────────────────────────────────────────────────
+
+/**
+ * Coloured chips in multiple mode. `'auto'` and a palette pick a colour by
+ * hashing the value, so a value keeps its colour; an option's own `color`
+ * carries meaning and wins over both.
+ */
+export const ChipColors: Story = {
+  render: () => (
+    <PanelRow>
+      <Panel title="chipColors='auto'">
+        <Typeahead
+          name="chips-auto"
+          label="Teams"
+          isMultiple
+          chipColors="auto"
+          defaultValue={tags.slice(0, 5)}>
+          {tags.map((tag) => (
+            <TypeaheadOption key={tag} value={tag} label={tag}>
+              {tag}
+            </TypeaheadOption>
+          ))}
+        </Typeahead>
+      </Panel>
+      <Panel title="chipColors={palette}">
+        <Typeahead
+          name="chips-palette"
+          label="Teams"
+          isMultiple
+          chipColors={['purple', '#41bbbb', 'pink']}
+          defaultValue={tags.slice(0, 5)}>
+          {tags.map((tag) => (
+            <TypeaheadOption key={tag} value={tag} label={tag}>
+              {tag}
+            </TypeaheadOption>
+          ))}
+        </Typeahead>
+      </Panel>
+      <Panel title="TypeaheadOption color">
+        <Typeahead
+          name="chips-option-color"
+          label="Statuses"
+          isMultiple
+          defaultValue={['open', 'blocked', 'done']}>
+          {ticketStatuses.map(({ value, label, color }) => (
+            <TypeaheadOption
+              key={value}
+              value={value}
+              label={label}
+              color={color}>
+              {label}
+            </TypeaheadOption>
+          ))}
+        </Typeahead>
+      </Panel>
+      <Panel title="disabled">
+        <Typeahead
+          name="chips-disabled"
+          label="Teams"
+          isMultiple
+          disabled
+          chipColors="auto"
+          defaultValue={tags.slice(0, 3)}>
+          {tags.map((tag) => (
+            <TypeaheadOption key={tag} value={tag} label={tag}>
+              {tag}
+            </TypeaheadOption>
+          ))}
         </Typeahead>
       </Panel>
     </PanelRow>

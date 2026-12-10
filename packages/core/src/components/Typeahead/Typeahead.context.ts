@@ -6,6 +6,7 @@ export const TypeaheadContext = React.createContext<UseTypeaheadResult>({
   optionsWithKey: {},
   isMultiple: false,
   singleLine: false,
+  chipColors: undefined,
   selectedItems: [],
   typeaheadId: '',
   labelId: undefined,
