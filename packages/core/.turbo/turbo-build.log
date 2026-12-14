@@ -1,23 +1,22 @@
 
-> @ssa-ui-kit/core@3.30.4 build /home/runner/work/ui-kit/ui-kit/packages/core
-> node ../../scripts/clean.mjs && webpack --mode=production --node-env=production && node ../../scripts/verify-esm-bundle.mjs && tsc --build ./tsconfig.build.json && resolve-tspaths -p ./tsconfig.build.json && node ../../scripts/ai-source-map.mjs .
+> @ssa-ui-kit/core@3.30.5 build /home/runner/work/ui-kit/ui-kit/packages/core
+> node ../../scripts/clean.mjs && webpack --mode=production --node-env=production && node ../../scripts/verify-esm-bundle.mjs && node ../../scripts/verify-cjs-bundle.mjs && tsc --build ./tsconfig.build.json && resolve-tspaths -p ./tsconfig.build.json && node ../../scripts/ai-source-map.mjs .
 
 clean(core): nothing to remove
 Browserslist: browsers data (caniuse-lite) is 12 months old. Please run:
   npx update-browserslist-db@latest
   Why you should do it regularly: https://github.com/browserslist/update-db#readme
-asset [1m[33mindex.js[39m[22m [1m[33m12 MiB[39m[22m [1m[32m[emitted][39m[22m [1m[33m[big][39m[22m (name: main)
-orphan modules 11.8 MiB [1m[33m[orphan][39m[22m 1517 modules
+asset [1m[33mindex.js[39m[22m [1m[33m12.2 MiB[39m[22m [1m[32m[emitted][39m[22m [1m[33m[big][39m[22m (name: main)
+orphan modules 12.2 MiB [1m[33m[orphan][39m[22m 1616 modules
 runtime modules 1.73 KiB 8 modules
-built modules 11.9 MiB [1m[33m[built][39m[22m
+built modules 12 MiB [1m[33m[built][39m[22m
   modules by path [1m../../node_modules/.pnpm/lodash@4.17.21/node_modules/lodash/*.js[39m[22m 173 KiB 224 modules
   modules by path [1m../../node_modules/.pnpm/style-loader@4.0.0_webpack@5.103.0_esbuild@0.27.1_webpa...(truncated)[39m[22m 5.84 KiB 6 modules
+  modules by path [1m../../node_modules/.pnpm/use-sync-external-store@1.6.0_react@19.2.3/node_modules...(truncated)[39m[22m 11.8 KiB 6 modules
   modules by path [1m../../node_modules/.pnpm/prop-types@15.8.1/node_modules/prop-types/[39m[22m 28.6 KiB 6 modules
   modules by path [1m../../node_modules/.pnpm/css-loader@7.1.2_webpack@5.103.0_esbuild@0.27.1_webpack...(truncated)[39m[22m 2.89 KiB 3 modules
   modules by path [1m../../node_modules/.pnpm/react-is@16.13.1/node_modules/react-is/[39m[22m 9.5 KiB 3 modules
-  modules by path [1m../../node_modules/.pnpm/react-is@18.3.1/node_modules/react-is/[39m[22m 9.59 KiB
-    [1m../../node_modules/.pnpm/react-is@18.3.1/node_modules/react-is/index.js[39m[22m 196 bytes [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
-    + 2 modules
+  modules by path [1m../../node_modules/.pnpm/react-is@18.3.1/node_modules/react-is/[39m[22m 9.59 KiB 3 modules
   modules by path [1m../../node_modules/.pnpm/@rc-component+color-picker@3.0.1_react-dom@19.2.3_react...(truncated)[39m[22m 10.6 KiB
     ../../node_modules/.pnpm/css-loader@7.1.2_webpack@5.103.0_esbuild@0.27.1_webpack-cli@6.0.1_/node_modules/css-loader/dist/cjs.js![1m../../node_modules/.pnpm/@rc-component+color-picker@3.0.1_react-dom@19.2.3_react...(truncated)[39m[22m 3.07 KiB [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
     [1m../../node_modules/.pnpm/@rc-component+color-picker@3.0.1_react-dom@19.2.3_react...(truncated)[39m[22m 7.55 KiB [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
@@ -26,11 +25,11 @@ built modules 11.9 MiB [1m[33m[built][39m[22m
 [1m[33mWARNING[39m[22m in [1masset size limit: The following asset(s) exceed the recommended size limit (244 KiB).
 This can impact web performance.
 Assets: 
-  index.js (12 MiB)[39m[22m
+  index.js (12.2 MiB)[39m[22m
 
 [1m[33mWARNING[39m[22m in [1mentrypoint size limit: The following entrypoint(s) combined asset size exceeds the recommended limit (244 KiB). This can impact web performance.
 Entrypoints:
-  main (12 MiB)
+  main (12.2 MiB)
       index.js
 [39m[22m
 
@@ -38,9 +37,9 @@ Entrypoints:
 You can limit the size of your bundles by using import() or require.ensure to lazy load some parts of your application.
 For more info visit https://webpack.js.org/guides/code-splitting/[39m[22m
 
-webpack 5.103.0 compiled with [1m[33m3 warnings[39m[22m in 13081 ms
+webpack 5.103.0 compiled with [1m[33m3 warnings[39m[22m in 14184 ms
 
-asset [1m[33mindex.mjs[39m[22m [1m[33m12.1 MiB[39m[22m [1m[32m[emitted][39m[22m [javascript module] [1m[33m[big][39m[22m (name: main)
+asset [1m[33mindex.mjs[39m[22m [1m[33m12.2 MiB[39m[22m [1m[32m[emitted][39m[22m [javascript module] [1m[33m[big][39m[22m (name: main)
 orphan modules 11.8 MiB [1m[33m[orphan][39m[22m 1517 modules
 runtime modules 1.32 KiB 8 modules
 built modules 11.9 MiB [1m[33m[built][39m[22m
@@ -60,11 +59,11 @@ built modules 11.9 MiB [1m[33m[built][39m[22m
 [1m[33mWARNING[39m[22m in [1masset size limit: The following asset(s) exceed the recommended size limit (244 KiB).
 This can impact web performance.
 Assets: 
-  index.mjs (12.1 MiB)[39m[22m
+  index.mjs (12.2 MiB)[39m[22m
 
 [1m[33mWARNING[39m[22m in [1mentrypoint size limit: The following entrypoint(s) combined asset size exceeds the recommended limit (244 KiB). This can impact web performance.
 Entrypoints:
-  main (12.1 MiB)
+  main (12.2 MiB)
       index.mjs
 [39m[22m
 
@@ -72,7 +71,8 @@ Entrypoints:
 You can limit the size of your bundles by using import() or require.ensure to lazy load some parts of your application.
 For more info visit https://webpack.js.org/guides/code-splitting/[39m[22m
 
-webpack 5.103.0 compiled with [1m[33m3 warnings[39m[22m in 13075 ms
-verify-esm-bundle(core): ok — 20 externals, 316 exports load without a bundler
+webpack 5.103.0 compiled with [1m[33m3 warnings[39m[22m in 12859 ms
+verify-esm-bundle(core): ok — 20 externals, 318 exports load without a bundler
+verify-cjs-bundle(core): ok — 19 externals, 318 exports load through require()
 [1mresolve-tspaths:[22m changed 406 file(s)
-ai-source-map: dist/ai/source-map.md — 193.4KB, 213 components (117 with a summary), 7 groups
+ai-source-map: dist/ai/source-map.md — 194.1KB, 213 components (117 with a summary), 7 groups
