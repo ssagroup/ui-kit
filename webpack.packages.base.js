@@ -135,7 +135,8 @@ module.exports = ({
   /**
    * Packages to bundle rather than externalise. Needed as data (not just baked
    * into `externals`) so the ESM pass can rebuild its own module-type externals
-   * from the same list.
+   * from the same list. The UMD pass uses `externals` instead, so a package
+   * can bundle more there (core does, for ESM-only dependencies).
    */
   externalsAllowlist = null,
 }) => {
