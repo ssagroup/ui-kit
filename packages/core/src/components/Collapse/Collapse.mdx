@@ -1,0 +1,91 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as CollapseStories from './Collapse.stories';
+import { DOCUMENTED_COLLAPSE_PROPS } from './Collapse.stories';
+
+<Meta of={CollapseStories} />
+
+# Collapse
+
+A card with a header that shows or hides its content. Stack several for an accordion-style list. It replaces `AccordionGroup` for new work.
+
+```tsx
+import { Collapse } from '@ssa-ui-kit/core';
+
+<Collapse title="General" icon="settings" defaultOpen>
+  Settings content
+</Collapse>
+
+<Collapse
+  title="Billing"
+  size="small"
+  open={open}
+  onOpenChange={setOpen}
+  actions={({ color }) => (
+    <IconButton icon="edit" aria-label="Edit" styles={{ iconColor: color }} />
+  )}>
+  Billing content
+</Collapse>
+```
+
+<Canvas of={CollapseStories.Default} />
+<Controls of={CollapseStories.Default} include={DOCUMENTED_COLLAPSE_PROPS} />
+
+## Sizes and arrow position
+
+- `size`: `large` (default), `medium` or `small`. It sets the header height, title, body text and icon sizes. Medium keeps the large title.
+- `arrowPosition`: the chevron sits on the `right` of the header (default) or on the `left`, before the title. It points up when open and down when closed.
+
+| Size   | Header height / padding | Title | Icons | Body  |
+| ------ | ----------------------- | ----- | ----- | ----- |
+| large  | 80 / 24px               | 20/28 | 24px  | 16/24 |
+| medium | 64 / 16px               | 20/28 | 24px  | 14/18 |
+| small  | 52 / 16px               | 16/20 | 20px  | 12/16 |
+
+<Canvas of={CollapseStories.SizesAndArrowPosition} />
+
+## Header
+
+- `title`: text or any node, such as a title with a subtitle. The whole header, except the actions, toggles the content.
+- `icon`: a kit icon name, sized and coloured to match the header, or any node, rendered as is.
+- `actions`: any controls on the right of the header. They sit outside the toggle, so clicking them never opens or closes the card. The design uses a 32px secondary icon button for large and medium, and a plain 20px icon for small.
+- To make actions follow the header colour, pass `actions` as a function. It receives `{ color, iconSize, open }`: the title's current colour, the icon size for `size` (24px, or 20px for small) and the open state. A node passed directly keeps its own colours.
+
+<Canvas of={CollapseStories.Header} />
+
+## Header colours and shadow
+
+- `headerColor` fills the header while open. A closed header is always white.
+- `shadow` (default `true`) lifts the card off the page. Turn it off for cards on a white surface or in a dense list.
+- Spacing between cards is the parent's `gap`. The design uses 24px.
+
+| `headerColor`           | Open header fill | Title, kit icon and chevron     |
+| ----------------------- | ---------------- | ------------------------------- |
+| `grey` (default)        | `#F4F5F9`        | dark grey                       |
+| `white`                 | white            | dark grey                       |
+| theme key or CSS colour | that colour      | dark grey or white, by contrast |
+
+A node passed as `icon` or `actions` keeps its own colours. `actions` passed as a function gets the title colour, so its icons can switch with it.
+
+<Canvas of={CollapseStories.HeaderColorsAndShadow} />
+
+## Open state
+
+- **Uncontrolled**: the card keeps its own state, starting from `defaultOpen` (default `false`).
+- **Controlled**: pass `open` and update it from `onOpenChange`. Use it to keep only one card open, to open one from code, or to close one when loading its content fails.
+- Opening and closing animates the height, with no animation when the user prefers reduced motion.
+- Closed content is removed once the animation ends, so it does not render or run effects. `keepMounted` keeps it in the DOM, hidden and out of the tab order.
+
+<Canvas of={CollapseStories.OpenState} />
+
+## Example with content
+
+A settings page, a compact history list with one month open at a time, and sidebar filters.
+
+<Canvas of={CollapseStories.ExamplesWithContent} />
+
+## Accessibility
+
+- Follows the WAI-ARIA disclosure pattern. The header is a `<button>` with `aria-expanded` and `aria-controls`, wrapped in a heading. Set its level with `headingLevel` (default 3) to fit the page outline.
+- The content is a `region` labelled by the header button.
+- Tab moves to the header, and Enter or Space toggles it. A focused header shows a ring around the whole card.
+- Give icon-only actions an `aria-label`. A kit icon passed as `icon` is decorative.
