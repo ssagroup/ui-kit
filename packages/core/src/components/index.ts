@@ -319,5 +319,7 @@ export * from './Banner';
 export type * from './Banner/types';
 export * from './Collapse';
 export type * from './Collapse/types';
+export * from './MiniCalendar';
+export type * from './MiniCalendar/types';
 export * from './EmptyState';
 export type * from './EmptyState/types';

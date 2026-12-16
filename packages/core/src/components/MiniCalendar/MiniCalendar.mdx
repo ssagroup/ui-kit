@@ -1,0 +1,103 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as MiniCalendarStories from './MiniCalendar.stories';
+import { DOCUMENTED_MINI_CALENDAR_PROPS } from './MiniCalendar.stories';
+
+<Meta of={MiniCalendarStories} />
+
+# MiniCalendar
+
+A month card for dashboards. Each day shows dots for its events and lists them in a tooltip on hover. Clicking a day reports it to the app, for example to open a modal with that day preselected.
+
+```tsx
+import { MiniCalendar, Icon } from '@ssa-ui-kit/core';
+
+const [month, setMonth] = useState('2026-12');
+
+<MiniCalendar
+  month={month}
+  onMonthChange={setMonth}
+  days={[
+    {
+      date: '2026-12-15',
+      events: [
+        {
+          id: 1,
+          label: 'Working Time',
+          value: '4:00',
+          color: 'darkBlue',
+          icon: <Icon name="clock" size={16} color="white" />,
+        },
+        { id: 2, label: 'Vacation', value: '4:00', color: 'darkOrange' },
+      ],
+    },
+    { date: '2026-12-25', nonWorking: true },
+  ]}
+  onDayClick={(date, events) => openLogTimeModal(date)}
+/>;
+```
+
+<Canvas of={MiniCalendarStories.Default} />
+<Controls
+  of={MiniCalendarStories.Default}
+  include={DOCUMENTED_MINI_CALENDAR_PROPS}
+/>
+
+## Views
+
+- `view="week"` (default) shows 7 columns. `view="workweek"` hides the `weekendDays` columns, and with them any weekend events.
+- The card is 332px wide, as in the design. Set a width (`css`, `className` or `style`) and the columns stretch to fill it.
+- The grid always shows 6 weeks, so the card keeps its height between months.
+
+<Canvas of={MiniCalendarStories.Views} />
+
+## Events
+
+- `days` is a list of `{ date: 'yyyy-MM-dd', events, nonWorking }`. Dates without an entry are plain days. Dates are plain strings, so there are no time-zone shifts.
+- A day shows dots for its **first two** events. Hovering it lists **all** of them: icon, `label`, and `value` on the right.
+- On today and the selected day, the dots turn into white rings so they show on the blue fill.
+- `icon` is shown in a 24px circle filled with the event colour. Pass a white 16px icon. `icon` and `value` are optional.
+
+| `color`                                           | Example                                           |
+| ------------------------------------------------- | ------------------------------------------------- |
+| design palette key (`MINI_CALENDAR_EVENT_COLORS`) | `'darkBlue'`, `'darkOrange'`, `'red'`, `'purple'` |
+| theme colour key                                  | `'blueLighter'`                                   |
+| CSS colour                                        | `'#2b2d31'`                                       |
+
+<Canvas of={MiniCalendarStories.Events} />
+
+## Selection
+
+- `onDayClick(date, events)` fires for days of the shown month. Padding days from the neighbouring months only show information and can't be clicked.
+- `selectedDate` (`'yyyy-MM-dd'` or `null`) highlights a day. Leave it out when a click only opens something.
+- Every click briefly flashes the day, whether or not it gets selected.
+- Today keeps its dark fill even when it is also the selected day.
+
+<Canvas of={MiniCalendarStories.Selection} />
+
+## Week settings
+
+- `weekStartsOn`: first column, 1 = Monday (default) … 7 = Sunday.
+- `weekendDays`: weekdays greyed out as weekend, default `[6, 7]` (Sat/Sun).
+- `nonWorking: true` on a day greys out that one date, e.g. a public holiday. It stays clickable and can still have events.
+
+<Canvas of={MiniCalendarStories.WeekSettings} />
+
+## Locale and today
+
+- `locale` (default `'en-US'`) sets the month name, weekday letters and the days' accessible names.
+- `today` (`'yyyy-MM-dd'`) defaults to the browser's local date. Pin it for tests, or when the company's time zone differs from the user's.
+- The month is controlled: the arrows call `onMonthChange('yyyy-MM')`. Load that month's events and pass the new `month` back.
+
+<Canvas of={MiniCalendarStories.LocaleAndToday} />
+
+## Example with content
+
+<Canvas of={MiniCalendarStories.ExamplesWithContent} />
+
+## Accessibility
+
+- Days of the shown month are buttons named by the full date and their events, e.g. "Tuesday, December 15, 2026, 2 events: Working Time 4:00, Vacation 4:00". Only plain-text `label`s and `value`s are read out.
+- Today has `aria-current="date"`. When `selectedDate` is passed, days have `aria-pressed`.
+- The grid is a single tab stop (the selected day, else today, else the 1st). Arrow keys move by day and week within the month, and Home/End jump to the first and last day.
+- The arrows are labelled "Previous month" and "Next month", and the month title is announced when it changes.
+- The tooltip opens on hover only. Keyboard and screen-reader users get the events from the day's name.
