@@ -1,9 +1,11 @@
-import { useRef, useState } from 'react';
+import { ReactNode, useRef, useState } from 'react';
 import { DateTime } from 'luxon';
 import type { Meta, StoryObj } from '@storybook/react-webpack5';
+import { Caption, Panel, Stack, storyCanvas } from '@storybook-layout';
 
 import Button from '@components/Button';
 import { IconButton } from '@components/IconButton';
+import { SkeletonForm } from '@components/Skeleton';
 
 import { Calendar } from './Calendar';
 import { CalendarEventDetails } from './CalendarEventDetails';
@@ -11,9 +13,35 @@ import {
   CalendarColor,
   CalendarDayProps,
   CalendarEvent,
+  CalendarProps,
   CalendarRange,
   CalendarView,
 } from './types';
+
+/** Props shown in the controls tables of the stories and the docs page. */
+export const DOCUMENTED_CALENDAR_PROPS = [
+  'events',
+  'defaultView',
+  'views',
+  'toolbar',
+  'loading',
+  'variant',
+  'weekdays',
+  'maxEventsPerDay',
+  'timeFormat',
+  'dayHeader',
+  'locale',
+  'eventDetailsDisplay',
+  'resizableHours',
+  'timeZoneSelector',
+  'onAddEvent',
+  'onEventClick',
+  'onTaskToggle',
+  'onDayClick',
+  'onViewChange',
+  'onDateChange',
+  'onRangeChange',
+];
 
 const COLORS: CalendarColor[] = [
   'purple',
@@ -111,66 +139,6 @@ const regularEvents: CalendarEvent[] = workdays()
     },
   ]);
 
-const meta: Meta<typeof Calendar> = {
-  title: 'Widgets/Calendar',
-  component: Calendar,
-  argTypes: {
-    view: { options: ['month', 'day'], control: { type: 'inline-radio' } },
-    variant: {
-      options: ['events', 'timeTracker'],
-      control: { type: 'inline-radio' },
-    },
-    weekdays: { options: [5, 7], control: { type: 'inline-radio' } },
-    timeFormat: { options: ['24h', '12h'], control: { type: 'inline-radio' } },
-    dayHeader: {
-      options: ['monthYear', 'weekday'],
-      control: { type: 'inline-radio' },
-    },
-  },
-  parameters: { layout: 'padded' },
-};
-export default meta;
-
-type Story = StoryObj<typeof Calendar>;
-
-/**
- * A plain calendar. Timed entries lead with their start time; tasks get a
- * checkbox; a busy day collapses into "+N more". Multi-day entries (the
- * offsite, the business trip) repeat on each day, with chevrons where they
- * continue. Hover a day for its add button.
- */
-export const Events: Story = {
-  render: function Render(args) {
-    const [events, setEvents] = useState(regularEvents);
-    return (
-      <Calendar
-        {...args}
-        events={events}
-        onAddEvent={(date) =>
-          setEvents((list) => [
-            ...list,
-            {
-              id: `new-${list.length}`,
-              title: 'New event',
-              start: date,
-              allDay: true,
-              color: 'orange',
-            },
-          ])
-        }
-        onEventClick={(event) => console.log('event', event)}
-        onTaskToggle={(task, completed) =>
-          setEvents((list) =>
-            list.map((item) =>
-              item.id === task.id ? { ...item, completed } : item,
-            ),
-          )
-        }
-      />
-    );
-  },
-};
-
 // ─── Time tracker ───────────────────────────────────────────────────────────
 
 const activities = ['Development', 'Code review', 'Meetings', 'Support'];
@@ -217,46 +185,6 @@ const weekHours = (week: { days: Date[]; events: CalendarEvent<TimeLog>[] }) =>
     8;
 
 const reported = sumHours(timeLogs) + leaveDays.length * 8;
-
-/**
- * The PeopleOps time tracker built from the generic pieces: untimed entries
- * with their durations in `trailing`, leave days as `getDayProps`
- * highlights, weekly totals via `renderWeekTotal` and a `footer`.
- */
-export const TimeTracker: Story = {
-  args: { variant: 'timeTracker', weekdays: 7 },
-  render: (args) => (
-    <Calendar<TimeLog>
-      {...args}
-      events={timeLogs}
-      renderWeekTotal={(week) => `${weekHours(week)} hr(s)`}
-      footer={
-        <>
-          <span>
-            Monthly Norm: <strong>174:00</strong>
-          </span>
-          <span>
-            Reported <strong>{reported}:00</strong>
-          </span>
-        </>
-      }
-      getDayProps={(date) => {
-        const day = DateTime.fromJSDate(date);
-        if (!day.hasSame(monthStart, 'month')) return undefined;
-        return { highlight: leave[day.day] };
-      }}
-      maxAddDate={today.toJSDate()}
-      onAddEvent={(date) => console.log('add', date)}
-      onEventClick={(event) => console.log('log', event)}
-    />
-  ),
-};
-
-/** The same, Monday to Friday. The total column grows, as in the design. */
-export const TimeTrackerFiveDays: Story = {
-  ...TimeTracker,
-  args: { variant: 'timeTracker', weekdays: 5 },
-};
 
 // ─── Day view ───────────────────────────────────────────────────────────────
 
@@ -317,72 +245,6 @@ const dayEvents: CalendarEvent[] = [
   },
 ];
 
-/**
- * One day on an hour timeline. Untimed entries and the highlight sit above
- * 00:00; overlapping entries share the width; the line marks the current
- * time. With no height of its own, the view shows twelve hours and scrolls.
- */
-export const DayView: Story = {
-  args: { view: 'day', dayHeader: 'monthYear', timeFormat: '24h' },
-  render: function Render(args) {
-    const [events, setEvents] = useState(dayEvents);
-    return (
-      <Calendar
-        {...args}
-        events={events}
-        getDayProps={() => ({
-          highlight: {
-            color: 'purple',
-            icon: 'party',
-            label: 'Company holiday',
-          },
-        })}
-        onAddEvent={(date) => console.log('add', date)}
-        onEventClick={(event) => console.log('event', event)}
-        onTaskToggle={(task, completed) =>
-          setEvents((list) =>
-            list.map((item) =>
-              item.id === task.id ? { ...item, completed } : item,
-            ),
-          )
-        }
-      />
-    );
-  },
-};
-
-/** Weekday header and a 12-hour clock. */
-export const DayViewTwelveHour: Story = {
-  ...DayView,
-  args: { view: 'day', dayHeader: 'weekday', timeFormat: '12h' },
-};
-
-/**
- * Left alone, the calendar navigates itself. Click a day number to open it,
- * and the back arrow to return; the toolbar moves between months or days
- * and toggles the view. `toolbarEnd` holds the consumer's own buttons.
- */
-export const Navigation: Story = {
-  args: { toolbar: true },
-  render: (args) => (
-    <Calendar
-      {...args}
-      onAddEvent={logAdd}
-      events={[...regularEvents, ...dayEvents]}
-      toolbarEnd={
-        <Button
-          variant="primary"
-          size="small"
-          text="Create"
-          onClick={() => console.log('create')}
-        />
-      }
-      onViewChange={(view) => console.log('view', view)}
-      onDateChange={(date) => console.log('date', date)}
-    />
-  ),
-};
-
 const localZone = DateTime.local().zoneName ?? 'UTC';
 
 const longEvents: CalendarEvent[] = [
@@ -400,156 +262,6 @@ const timedDayEvents = [
   ...longEvents,
 ];
 
-/**
- * Controlled: the parent owns `view`, `date`, `timeZone` and `hourHeight`,
- * and feeds the change handlers back in — here to keep them in the URL, say.
- * Working hours are 08:00–20:00; drag the hour labels to resize the hours,
- * and pick a zone from the clock button.
- */
-export const Controlled: Story = {
-  render: function Render(args) {
-    const [view, setView] = useState<CalendarView>('month');
-    const [date, setDate] = useState<Date>(today.toJSDate());
-    const [timeZone, setTimeZone] = useState(localZone);
-    const [hourHeight, setHourHeight] = useState(68);
-    return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <span>
-          Parent state: <strong>{view}</strong>,{' '}
-          <strong>{DateTime.fromJSDate(date).toISODate()}</strong>,{' '}
-          <strong>{timeZone}</strong>, <strong>{hourHeight}px</strong> per hour
-        </span>
-        <Calendar
-          {...args}
-          onAddEvent={logAdd}
-          toolbar
-          view={view}
-          date={date}
-          onViewChange={setView}
-          onDateChange={setDate}
-          timeZoneSelector
-          timeZone={timeZone}
-          onTimeZoneChange={setTimeZone}
-          workingHours={{ start: 8, end: 20 }}
-          resizableHours
-          hourHeight={hourHeight}
-          onHourHeightChange={setHourHeight}
-          events={[...regularEvents, ...dayEvents, ...longEvents]}
-        />
-      </div>
-    );
-  },
-};
-
-/**
- * Three opt-in day-view features together:
- *
- * - `workingHours` shades the hours outside the working time — here 09:00
- *   to 18:00 on Monday to Thursday, 09:00 to 15:00 on Friday, and none at
- *   the weekend. `getDayProps(date).workingHours` overrides a single day.
- *   The shaded hours stay open for adding.
- * - `resizableHours`: drag the hour labels column up or down to make the
- *   hours taller or shorter — from the whole day on screen to a single hour
- *   filling it — or use the arrow keys once it's focused. Double click it
- *   to go back to the default height. Entry text grows with its box, up to
- *   a 24px title, and long titles wrap onto the lines that fit.
- * - `timeZoneSelector` adds a clock button next to the Month/Day toggle (or
- *   to the day view's add button, without a toolbar) that opens a
- *   searchable list of zones. Timed entries move into the chosen zone;
- *   untimed ones stay on their day. `defaultTimeZone` sets the starting
- *   zone — here UTC — and `timeZones` would limit the list.
- *
- * With no untimed entries or highlight, the all-day row above 00:00 is
- * hidden.
- */
-export const WorkingHoursResizeAndTimeZones: Story = {
-  args: {
-    view: 'day',
-    toolbar: true,
-    resizableHours: true,
-    timeZoneSelector: true,
-    defaultTimeZone: 'UTC',
-  },
-  render: (args) => (
-    <Calendar
-      {...args}
-      events={timedDayEvents}
-      onAddEvent={logAdd}
-      workingHours={{
-        mon: { start: 9, end: 18 },
-        tue: { start: 9, end: 18 },
-        wed: { start: 9, end: 18 },
-        thu: { start: 9, end: 18 },
-        fri: { start: 9, end: 15 },
-      }}
-      onHourHeightChange={(height) => console.log('hour height', height)}
-      onTimeZoneChange={(zone) => console.log('time zone', zone)}
-    />
-  ),
-};
-
-/**
- * `onRangeChange` reports the days on show — on mount and on every move —
- * so the consumer can fetch them; `loading` marks the calendar busy
- * meanwhile. This fakes a 1-second request.
- */
-export const LoadingAndRange: Story = {
-  render: function Render(args) {
-    const [loading, setLoading] = useState(false);
-    const [events, setEvents] = useState<CalendarEvent[]>([]);
-    const [range, setRange] = useState('');
-    const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-
-    const fetchRange = ({ start, end }: CalendarRange) => {
-      setRange(
-        `${DateTime.fromJSDate(start).toISODate()} – ${DateTime.fromJSDate(
-          end,
-        ).toISODate()}`,
-      );
-      setLoading(true);
-      clearTimeout(timer.current);
-      timer.current = setTimeout(() => {
-        const from = DateTime.fromJSDate(start);
-        const days = Math.round(
-          DateTime.fromJSDate(end).diff(from, 'days').days,
-        );
-        setEvents(
-          Array.from({ length: days }, (_, i) => from.plus({ days: i }))
-            .filter(isWorkday)
-            // Keyed off the date, so every range returns the same event
-            // for a given day.
-            .map((day) => ({
-              id: `fetched-${day.toISODate()}`,
-              title: meetingTitles[day.ordinal % meetingTitles.length],
-              start: at(day, '10:00'),
-              end: at(day, '11:00'),
-              color: COLORS[day.ordinal % COLORS.length],
-            })),
-        );
-        setLoading(false);
-      }, 1000);
-    };
-
-    return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <span>
-          Fetching: <strong>{range}</strong>
-        </span>
-        <Calendar
-          {...args}
-          onAddEvent={logAdd}
-          toolbar
-          loading={loading}
-          events={events}
-          onRangeChange={fetchRange}
-        />
-      </div>
-    );
-  },
-};
-
-// ─── Entry details and custom entries ───────────────────────────────────────
-
 type Meeting = { location: string; organiser: string; notes?: string };
 
 const meetings: CalendarEvent<Meeting>[] = regularEvents.map((event, i) => ({
@@ -563,128 +275,506 @@ const meetings: CalendarEvent<Meeting>[] = regularEvents.map((event, i) => ({
 }));
 
 /**
- * `renderEventDetails` with `CalendarEventDetails`: the calendar opens the
- * card next to the clicked entry (or centred, with
- * `eventDetailsDisplay="modal"`) and closes it on Escape, a click outside or
- * `close()`. Delete removes the entry, which closes its card.
+ * Calendar draws its own white card, so it sits on the canvas under a
+ * caption rather than in a Panel.
  */
-export const EventDetails: Story = {
-  args: { eventDetailsDisplay: 'popover' },
+const Labelled = ({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) => (
+  <div>
+    <Caption style={{ marginBottom: 12 }}>{title}</Caption>
+    {children}
+  </div>
+);
+
+/** Events in state, so adding and ticking tasks work. */
+const EventsCalendar = (props: Partial<CalendarProps>) => {
+  const [events, setEvents] = useState(props.events ?? regularEvents);
+  return (
+    <Calendar
+      {...props}
+      events={events}
+      onAddEvent={(date) => {
+        props.onAddEvent?.(date);
+        setEvents((list) => [
+          ...list,
+          {
+            id: `new-${list.length}`,
+            title: 'New event',
+            start: date,
+            allDay: true,
+            color: 'orange',
+          },
+        ]);
+      }}
+      onEventClick={(event, info) => {
+        props.onEventClick?.(event, info);
+        console.log('event', event);
+      }}
+      onTaskToggle={(task, completed) => {
+        props.onTaskToggle?.(task, completed);
+        setEvents((list) =>
+          list.map((item) =>
+            item.id === task.id ? { ...item, completed } : item,
+          ),
+        );
+      }}
+    />
+  );
+};
+
+const meta: Meta<typeof Calendar> = {
+  title: 'Widgets/Calendar',
+  component: Calendar,
+  excludeStories: ['DOCUMENTED_CALENDAR_PROPS'],
+  decorators: [storyCanvas],
+  parameters: { controls: { include: DOCUMENTED_CALENDAR_PROPS } },
+  // No `view` / `date` arg: their presence makes the calendar controlled.
+  args: {
+    defaultView: 'month',
+    toolbar: false,
+    loading: false,
+    variant: 'events',
+    weekdays: 7,
+    maxEventsPerDay: 3,
+    timeFormat: '24h',
+    dayHeader: 'monthYear',
+    eventDetailsDisplay: 'popover',
+    resizableHours: false,
+    timeZoneSelector: false,
+  },
   argTypes: {
+    defaultView: { options: ['month', 'day'], control: 'inline-radio' },
+    views: { control: 'object' },
+    variant: { options: ['events', 'timeTracker'], control: 'inline-radio' },
+    weekdays: { options: [5, 7], control: 'inline-radio' },
+    maxEventsPerDay: { control: 'number' },
+    timeFormat: { options: ['24h', '12h'], control: 'inline-radio' },
+    dayHeader: { options: ['monthYear', 'weekday'], control: 'inline-radio' },
+    locale: { control: 'text' },
     eventDetailsDisplay: {
       options: ['popover', 'modal'],
-      control: { type: 'inline-radio' },
+      control: 'inline-radio',
     },
-  },
-  render: function Render(args) {
-    const [events, setEvents] = useState(meetings);
-    return (
-      <Calendar<Meeting>
-        {...args}
-        onAddEvent={logAdd}
-        toolbar
-        events={events}
-        renderEventDetails={(event, { close }) => {
-          const start = DateTime.fromISO(String(event.start));
-          return (
-            <CalendarEventDetails
-              title={event.title}
-              subtitle={start.toFormat('cccc d')}
-              fields={[
-                { label: 'Date', value: start.toFormat('dd.MM.yyyy') },
-                {
-                  label: 'Time',
-                  value: event.allDay ? 'All day' : start.toFormat('HH:mm'),
-                },
-                { label: 'Location', value: event.data?.location },
-                { label: 'Organiser', value: event.data?.organiser },
-                ...(event.data?.notes
-                  ? [
-                      {
-                        label: 'Notes',
-                        value: event.data.notes,
-                        fullWidth: true,
-                      },
-                    ]
-                  : []),
-              ]}
-              onEdit={() => console.log('edit', event)}
-              onDelete={() =>
-                setEvents((list) => list.filter((e) => e.id !== event.id))
-              }
-              onClose={close}
-            />
-          );
-        }}
-      />
-    );
+    events: { control: false },
+    onAddEvent: { action: 'onAddEvent' },
+    onEventClick: { action: 'onEventClick' },
+    onTaskToggle: { action: 'onTaskToggle' },
+    onDayClick: { action: 'onDayClick' },
+    onViewChange: { action: 'onViewChange' },
+    onDateChange: { action: 'onDateChange' },
+    onRangeChange: { action: 'onRangeChange' },
   },
 };
+export default meta;
+
+type Story = StoryObj<typeof Calendar>;
 
 /**
- * Three ways to change how entries look:
- * - `renderEventActions` — a remove button, outside the entry's click target
- * - `getEventProps` — a class or style per entry (done tasks fade here)
- * - `renderEvent` with `defaultContent` — wraps the default (the first
- *   standup of each week gets a dashed outline)
+ * A plain events calendar. Timed entries lead with their start time; tasks
+ * get a checkbox; a busy day collapses into "+N more". Multi-day entries (the
+ * offsite, the business trip) repeat on each day, with chevrons where they
+ * continue. Hover a day for its add button.
  */
-export const CustomEntries: Story = {
-  render: function Render(args) {
-    const [events, setEvents] = useState(regularEvents);
-    return (
-      <Calendar
-        {...args}
-        onAddEvent={logAdd}
-        events={events}
-        onEventClick={(event) => console.log('event', event)}
-        onTaskToggle={(task, completed) =>
-          setEvents((list) =>
-            list.map((item) =>
-              item.id === task.id ? { ...item, completed } : item,
-            ),
-          )
-        }
-        renderEventActions={(event) => (
-          <IconButton
-            icon="cross"
-            size="small"
-            transparent
-            aria-label={`Remove ${event.title}`}
-            onClick={() =>
+export const Default: Story = {
+  render: (args) => <EventsCalendar key={String(args.defaultView)} {...args} />,
+};
+
+const holidayHighlight = (): CalendarDayProps => ({
+  highlight: { color: 'purple', icon: 'party', label: 'Company holiday' },
+});
+
+/**
+ * The month and the day view. The day view puts entries on an hour
+ * timeline: untimed entries and the highlight sit above 00:00, overlapping
+ * entries share the width, and a line marks the current time. With no height
+ * of its own it shows twelve hours and scrolls. `dayHeader` and `timeFormat`
+ * change its header and hour labels.
+ */
+export const Views: Story = {
+  render: () => (
+    <Stack gap={32}>
+      <Labelled title="view: month (default)">
+        <EventsCalendar view="month" />
+      </Labelled>
+      <Labelled title="view: day · dayHeader: monthYear · timeFormat: 24h (defaults)">
+        <EventsCalendar
+          view="day"
+          events={dayEvents}
+          getDayProps={holidayHighlight}
+        />
+      </Labelled>
+      <Labelled title="view: day · dayHeader: weekday · timeFormat: 12h">
+        <EventsCalendar
+          view="day"
+          dayHeader="weekday"
+          timeFormat="12h"
+          events={dayEvents}
+          getDayProps={holidayHighlight}
+        />
+      </Labelled>
+    </Stack>
+  ),
+};
+
+const TimeTrackerCalendar = (props: Partial<CalendarProps<TimeLog>>) => (
+  <Calendar<TimeLog>
+    variant="timeTracker"
+    {...props}
+    events={timeLogs}
+    renderWeekTotal={(week) => `${weekHours(week)} hr(s)`}
+    footer={
+      <>
+        <span>
+          Monthly Norm: <strong>174:00</strong>
+        </span>
+        <span>
+          Reported <strong>{reported}:00</strong>
+        </span>
+      </>
+    }
+    getDayProps={(date) => {
+      const day = DateTime.fromJSDate(date);
+      if (!day.hasSame(monthStart, 'month')) return undefined;
+      return { highlight: leave[day.day] };
+    }}
+    maxAddDate={today.toJSDate()}
+    onAddEvent={props.onAddEvent ?? logAdd}
+    onEventClick={props.onEventClick ?? ((event) => console.log('log', event))}
+  />
+);
+
+/**
+ * The PeopleOps time tracker built from the generic pieces: untimed entries
+ * with their durations in `trailing`, leave days as `getDayProps`
+ * highlights, weekly totals via `renderWeekTotal` and a `footer`. With five
+ * weekdays the total column grows, as in the design.
+ */
+export const TimeTracker: Story = {
+  name: 'Time tracker',
+  render: () => (
+    <Stack gap={32}>
+      <Labelled title="variant: timeTracker · weekdays: 7">
+        <TimeTrackerCalendar weekdays={7} />
+      </Labelled>
+      <Labelled title="variant: timeTracker · weekdays: 5">
+        <TimeTrackerCalendar weekdays={5} />
+      </Labelled>
+    </Stack>
+  ),
+};
+
+const DetailsCalendar = ({
+  display,
+}: {
+  display: CalendarProps['eventDetailsDisplay'];
+}) => {
+  const [events, setEvents] = useState(meetings);
+  return (
+    <Calendar<Meeting>
+      eventDetailsDisplay={display}
+      onAddEvent={logAdd}
+      toolbar
+      events={events}
+      renderEventDetails={(event, { close }) => {
+        const start = DateTime.fromISO(String(event.start));
+        return (
+          <CalendarEventDetails
+            title={event.title}
+            subtitle={start.toFormat('cccc d')}
+            fields={[
+              { label: 'Date', value: start.toFormat('dd.MM.yyyy') },
+              {
+                label: 'Time',
+                value: event.allDay ? 'All day' : start.toFormat('HH:mm'),
+              },
+              { label: 'Location', value: event.data?.location },
+              { label: 'Organiser', value: event.data?.organiser },
+              ...(event.data?.notes
+                ? [{ label: 'Notes', value: event.data.notes, fullWidth: true }]
+                : []),
+            ]}
+            onEdit={() => console.log('edit', event)}
+            onDelete={() =>
               setEvents((list) => list.filter((e) => e.id !== event.id))
             }
+            onClose={close}
           />
-        )}
-        getEventProps={(event) =>
-          event.completed ? { style: { opacity: 0.5 } } : undefined
-        }
-        renderEvent={(event, { defaultContent }) =>
-          String(event.id).startsWith('standup') &&
-          DateTime.fromISO(String(event.start)).weekday === 1 ? (
-            <div style={{ outline: '1px dashed #9260FC', borderRadius: 6 }}>
-              {defaultContent}
-            </div>
-          ) : undefined
-        }
-      />
-    );
-  },
+        );
+      }}
+    />
+  );
 };
 
 /**
- * Given a height — here `height: 100%` of a 500px container — the day view
- * fills it and scrolls inside.
+ * `renderEventDetails` with `CalendarEventDetails`: click an entry to open
+ * its card, next to the entry or centred. It closes on Escape, a click
+ * outside or `close()`. Delete removes the entry, which closes its card.
  */
-export const DayViewFillsContainer: Story = {
-  args: { view: 'day' },
-  render: (args) => (
-    <div style={{ height: 500 }}>
+export const EventDetails: Story = {
+  name: 'Event details',
+  render: () => (
+    <Stack gap={32}>
+      <Labelled title="eventDetailsDisplay: popover (default)">
+        <DetailsCalendar display="popover" />
+      </Labelled>
+      <Labelled title="eventDetailsDisplay: modal">
+        <DetailsCalendar display="modal" />
+      </Labelled>
+    </Stack>
+  ),
+};
+
+const CustomEntriesCalendar = () => {
+  const [events, setEvents] = useState(regularEvents);
+  return (
+    <Calendar
+      onAddEvent={logAdd}
+      events={events}
+      onEventClick={(event) => console.log('event', event)}
+      onTaskToggle={(task, completed) =>
+        setEvents((list) =>
+          list.map((item) =>
+            item.id === task.id ? { ...item, completed } : item,
+          ),
+        )
+      }
+      renderEventActions={(event) => (
+        <IconButton
+          icon="cross"
+          size="small"
+          transparent
+          aria-label={`Remove ${event.title}`}
+          onClick={() =>
+            setEvents((list) => list.filter((e) => e.id !== event.id))
+          }
+        />
+      )}
+      getEventProps={(event) =>
+        event.completed ? { style: { opacity: 0.5 } } : undefined
+      }
+      renderEvent={(event, { defaultContent }) =>
+        String(event.id).startsWith('standup') &&
+        DateTime.fromISO(String(event.start)).weekday === 1 ? (
+          <div style={{ outline: '1px dashed #9260FC', borderRadius: 6 }}>
+            {defaultContent}
+          </div>
+        ) : undefined
+      }
+    />
+  );
+};
+
+/**
+ * Escape hatches, one per calendar: custom entries (`renderEventActions`
+ * adds a remove button, `getEventProps` fades done tasks, `renderEvent`
+ * outlines Monday standups); working hours, resizable hours and the time
+ * zone selector in the day view; and a day view filling a 500px container.
+ */
+export const Customization: Story = {
+  render: () => (
+    <Stack gap={32}>
+      <Labelled title="renderEventActions · getEventProps · renderEvent">
+        <CustomEntriesCalendar />
+      </Labelled>
+      <Labelled title="workingHours · resizableHours · timeZoneSelector (defaultTimeZone: UTC)">
+        <Calendar
+          view="day"
+          toolbar
+          resizableHours
+          timeZoneSelector
+          defaultTimeZone="UTC"
+          events={timedDayEvents}
+          onAddEvent={logAdd}
+          workingHours={{
+            mon: { start: 9, end: 18 },
+            tue: { start: 9, end: 18 },
+            wed: { start: 9, end: 18 },
+            thu: { start: 9, end: 18 },
+            fri: { start: 9, end: 15 },
+          }}
+          onHourHeightChange={(height) => console.log('hour height', height)}
+          onTimeZoneChange={(zone) => console.log('time zone', zone)}
+        />
+      </Labelled>
+      <Labelled title="style: height 100% of a 500px container (day view)">
+        <div style={{ height: 500 }}>
+          <Calendar
+            view="day"
+            onAddEvent={logAdd}
+            style={{ height: '100%' }}
+            events={dayEvents}
+          />
+        </div>
+      </Labelled>
+    </Stack>
+  ),
+};
+
+const ControlledCalendar = () => {
+  const [view, setView] = useState<CalendarView>('month');
+  const [date, setDate] = useState<Date>(today.toJSDate());
+  const [timeZone, setTimeZone] = useState(localZone);
+  const [hourHeight, setHourHeight] = useState(68);
+  return (
+    <Stack gap={12}>
+      <Caption>
+        Parent state: {view}, {DateTime.fromJSDate(date).toISODate()},{' '}
+        {timeZone}, {hourHeight}px per hour
+      </Caption>
       <Calendar
-        {...args}
         onAddEvent={logAdd}
-        style={{ height: '100%' }}
-        events={dayEvents}
+        toolbar
+        view={view}
+        date={date}
+        onViewChange={setView}
+        onDateChange={setDate}
+        timeZoneSelector
+        timeZone={timeZone}
+        onTimeZoneChange={setTimeZone}
+        workingHours={{ start: 8, end: 20 }}
+        resizableHours
+        hourHeight={hourHeight}
+        onHourHeightChange={setHourHeight}
+        events={[...regularEvents, ...dayEvents, ...longEvents]}
       />
-    </div>
+    </Stack>
+  );
+};
+
+/**
+ * Left alone, the calendar navigates itself: click a day number to open it
+ * and the back arrow to return; the toolbar moves between months or days
+ * and toggles the view, and `toolbarEnd` holds the app's own buttons.
+ * Controlled, the parent owns `view`, `date`, `timeZone` and `hourHeight`
+ * and feeds the change handlers back in, e.g. to keep them in the URL.
+ */
+export const Navigation: Story = {
+  render: () => (
+    <Stack gap={32}>
+      <Labelled title="uncontrolled · toolbar · toolbarEnd">
+        <Calendar
+          toolbar
+          onAddEvent={logAdd}
+          events={[...regularEvents, ...dayEvents]}
+          toolbarEnd={
+            <Button
+              variant="primary"
+              size="small"
+              text="Create"
+              onClick={() => console.log('create')}
+            />
+          }
+          onViewChange={(view) => console.log('view', view)}
+          onDateChange={(date) => console.log('date', date)}
+        />
+      </Labelled>
+      <Labelled title="controlled: view · date · timeZone · hourHeight">
+        <ControlledCalendar />
+      </Labelled>
+    </Stack>
+  ),
+};
+
+const LoadingCalendar = () => {
+  const [loading, setLoading] = useState(false);
+  const [events, setEvents] = useState<CalendarEvent[]>([]);
+  const [range, setRange] = useState('');
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  const fetchRange = ({ start, end }: CalendarRange) => {
+    setRange(
+      `${DateTime.fromJSDate(start).toISODate()} – ${DateTime.fromJSDate(
+        end,
+      ).toISODate()}`,
+    );
+    setLoading(true);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      const from = DateTime.fromJSDate(start);
+      const days = Math.round(DateTime.fromJSDate(end).diff(from, 'days').days);
+      setEvents(
+        Array.from({ length: days }, (_, i) => from.plus({ days: i }))
+          .filter(isWorkday)
+          // Keyed off the date, so every range returns the same event for a
+          // given day.
+          .map((day) => ({
+            id: `fetched-${day.toISODate()}`,
+            title: meetingTitles[day.ordinal % meetingTitles.length],
+            start: at(day, '10:00'),
+            end: at(day, '11:00'),
+            color: COLORS[day.ordinal % COLORS.length],
+          })),
+      );
+      setLoading(false);
+    }, 1000);
+  };
+
+  return (
+    <Stack gap={12}>
+      <Caption>Fetching: {range}</Caption>
+      <Calendar
+        onAddEvent={logAdd}
+        toolbar
+        loading={loading}
+        events={events}
+        onRangeChange={fetchRange}
+      />
+    </Stack>
+  );
+};
+
+/**
+ * `onRangeChange` reports the days on show, on mount and on every move, so
+ * the app can fetch them; `loading` marks the calendar busy meanwhile. This
+ * fakes a 1-second request.
+ */
+export const LoadingAndRange: Story = {
+  name: 'Loading and range',
+  render: () => (
+    <Labelled title="loading · onRangeChange">
+      <LoadingCalendar />
+    </Labelled>
+  ),
+};
+
+const TimeTrackingPage = () => {
+  const [date, setDate] = useState<Date | null>(null);
+  return (
+    <Stack direction="row" gap={24} align="flex-start">
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <TimeTrackerCalendar weekdays={5} onAddEvent={setDate} />
+      </div>
+      {date && (
+        <Panel
+          elevated
+          width={360}
+          title={`Log time · ${DateTime.fromJSDate(date).toFormat('d LLL yyyy')}`}>
+          <Stack gap={16}>
+            <SkeletonForm fields={3} />
+            <Button size="small" onClick={() => setDate(null)}>
+              Close
+            </Button>
+          </Stack>
+        </Panel>
+      )}
+    </Stack>
+  );
+};
+
+/**
+ * In a real layout: the PeopleOps time-tracking page, where the add button
+ * of a day opens a log-time form for that date.
+ */
+export const ExamplesWithContent: Story = {
+  name: 'Example with content',
+  render: () => (
+    <Labelled title="Time tracking page: hover a past day and click + to log time">
+      <TimeTrackingPage />
+    </Labelled>
   ),
 };

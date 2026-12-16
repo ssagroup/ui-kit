@@ -1,0 +1,96 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as CalendarStories from './Calendar.stories';
+import { DOCUMENTED_CALENDAR_PROPS } from './Calendar.stories';
+
+<Meta of={CalendarStories} />
+
+# Calendar
+
+A month or day calendar for events, tasks and time logs. It handles navigation and the layout, and leaves the data and what happens on a click to the app.
+
+```tsx
+import { Calendar } from '@ssa-ui-kit/core';
+
+<Calendar
+  toolbar
+  events={[
+    { id: 1, title: 'Standup', start: '2026-12-15T09:30', end: '2026-12-15T09:45', color: 'purple' },
+    { id: 2, title: 'Send report', start: '2026-12-15', allDay: true, kind: 'task' },
+  ]}
+  onAddEvent={(date) => openCreateModal(date)}
+  onEventClick={(event) => openEvent(event)}
+  onRangeChange={({ start, end }) => fetchEvents(start, end)}
+/>;
+```
+
+<Canvas of={CalendarStories.Default} />
+<Controls of={CalendarStories.Default} include={DOCUMENTED_CALENDAR_PROPS} />
+
+## Views
+
+- `view` / `defaultView`: `month` (default) or `day`. `views` limits which ones the toolbar toggle offers.
+- **Month**: timed entries lead with their start time, and tasks (`kind: 'task'`) get a checkbox. A day shows up to `maxEventsPerDay` entries (default 3) and puts the rest under "+N more". Multi-day entries repeat on every day they cover, with chevrons where they continue.
+- **Day**: entries sit on an hour timeline. Untimed entries and the day highlight sit above 00:00, overlapping entries share the width, and a line marks the current time.
+- `dayHeader`: `monthYear` (default) or `weekday`. `timeFormat`: `24h` (default) or `12h`.
+- Without a height of its own, the day view shows twelve hours and scrolls. `scrollToHour` sets where it starts.
+
+<Canvas of={CalendarStories.Views} />
+
+## Time tracker
+
+- `variant="timeTracker"` switches to the PeopleOps time-tracker layout. Untimed entries carry their duration in `trailing`.
+- `getDayProps(date)` returns a `highlight` for leave days: a colour, an icon, a label and a trailing value.
+- `renderWeekTotal(week)` fills the totals column (`totalLabel`, default "Total"), and `footer` holds the monthly summary.
+- `weekdays`: 7 (default) or 5. With 5, the total column grows, as in the design.
+- `minAddDate` / `maxAddDate` limit which days show the add button, e.g. no logging in the future.
+
+<Canvas of={CalendarStories.TimeTracker} />
+
+## Event details
+
+- `renderEventDetails(event, { close })` returns the card to show when an entry is clicked. `CalendarEventDetails` is the designed card, with fields, edit, delete and close.
+- `eventDetailsDisplay`: `popover` (default, next to the entry) or `modal` (centred).
+- The card closes on Escape, a click outside or `close()`. It also closes when its entry leaves `events`, e.g. after delete.
+
+<Canvas of={CalendarStories.EventDetails} />
+
+## Customization
+
+| Prop | Changes |
+| --- | --- |
+| `renderEventActions` | Adds controls next to an entry, outside its click target (here a remove button). |
+| `getEventProps` | Sets a class or style per entry (done tasks fade here). |
+| `renderEvent` | Replaces an entry, or wraps `defaultContent` (Monday standups get an outline). |
+| `workingHours` | Shades the hours outside the working time, the same every day or per weekday. Shaded hours stay open for adding, and `getDayProps(date).workingHours` overrides a single day. |
+| `resizableHours` | Lets the user drag the hour labels to resize the hours, or use the arrow keys once focused. Double-click resets the height. Controlled via `hourHeight` / `onHourHeightChange`. |
+| `timeZoneSelector` | Adds a clock button with a searchable list of zones. Timed entries move into the chosen zone, untimed ones stay on their day. `defaultTimeZone` / `timeZone` set the zone, and `timeZones` limits the list. |
+| `style` / `className` | Given a height, the day view fills it and scrolls inside. |
+
+<Canvas of={CalendarStories.Customization} />
+
+## Navigation
+
+- **Uncontrolled**: the calendar navigates by itself. Click a day number to open its day view, and the back arrow to return. With `toolbar`, the arrows move between months or days and the toggle switches views. `toolbarEnd` holds the app's own buttons.
+- **Controlled**: pass `view`, `date`, `timeZone` or `hourHeight`, and update them from `onViewChange`, `onDateChange`, `onTimeZoneChange` and `onHourHeightChange`. Each one is controlled as soon as its prop is passed, even if the value is `undefined`.
+- `onDayClick(date)` fires when a day number is clicked. The day view still opens, unless `views` turns view switching off.
+
+<Canvas of={CalendarStories.Navigation} />
+
+## Loading and range
+
+- `onRangeChange({ start, end })` reports the days on show, on mount and after every move, so the app can fetch them.
+- `loading` runs a progress bar along the top and sets `aria-busy`. Entries already shown stay until new ones arrive.
+
+<Canvas of={CalendarStories.LoadingAndRange} />
+
+## Example with content
+
+<Canvas of={CalendarStories.ExamplesWithContent} />
+
+## Accessibility
+
+- The root is a `region` labelled by `aria-label` (default "Calendar"). Each month cell is a `group` named by its full date, and today has `aria-current="date"`.
+- Clickable entries, day numbers and "+N more" are real buttons. Add buttons show on hover but stay in the tab order, and are always visible on touch screens.
+- Entry details open as a labelled `dialog`. Escape closes it, and focus returns to the entry.
+- `aria-busy` is set while `loading`.
+- `locale` sets the language of the weekday and month names, e.g. `'uk'`. It defaults to the browser's.
