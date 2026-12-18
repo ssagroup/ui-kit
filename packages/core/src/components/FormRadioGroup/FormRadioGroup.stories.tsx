@@ -18,11 +18,6 @@ export default {
         disable: true,
       },
     },
-    value: {
-      control: {
-        disable: true,
-      },
-    },
     control: {
       control: {
         disable: true,
@@ -43,7 +38,7 @@ type DemoForm = {
 };
 
 export const FormRadioGroupStory = (args: FormRadioGroupProps<DemoForm>) => {
-  const { name, isRequired, value } = args;
+  const { name, isRequired } = args;
 
   const { handleSubmit, control } = useForm<DemoForm>();
 
@@ -55,11 +50,7 @@ export const FormRadioGroupStory = (args: FormRadioGroupProps<DemoForm>) => {
       <Typography variant="h4">Form Radio Group</Typography>
 
       <form onSubmit={handleSubmit(onSubmit)} css={{ marginTop: '10px' }}>
-        <FormRadioGroup
-          name={name}
-          isRequired={isRequired}
-          value={value}
-          control={control}>
+        <FormRadioGroup name={name} isRequired={isRequired} control={control}>
           <Radio id="radio1" value="oak" text="Oak" />
           <Radio id="radio2" value="spruce" text="Spruce" />
           <Radio id="radio3" value="chestnut" text="Chestnut" disabled={true} />

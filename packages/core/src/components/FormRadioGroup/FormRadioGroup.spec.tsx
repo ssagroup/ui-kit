@@ -5,7 +5,7 @@ import FormRadioGroup from './FormRadioGroup';
 
 describe('FormRadioGroup', () => {
   type TestFormValues = {
-    tree: boolean;
+    tree: string;
   };
 
   const TestForm = ({
@@ -14,8 +14,13 @@ describe('FormRadioGroup', () => {
   }: {
     onFormSubmit: (data: TestFormValues) => void;
     isRequired?: boolean;
+    value?: string;
+    defaultValues?: TestFormValues;
   }) => {
-    const { control, handleSubmit } = useForm<TestFormValues>();
+    const { defaultValues, ...groupProps } = props;
+    const { control, handleSubmit, reset } = useForm<TestFormValues>({
+      defaultValues,
+    });
     const onSubmit = handleSubmit((data) => onFormSubmit(data));
 
     return (
@@ -23,13 +28,16 @@ describe('FormRadioGroup', () => {
         <FormRadioGroup<TestFormValues>
           name="tree"
           control={control}
-          {...props}>
+          {...groupProps}>
           <Radio id="radio1" value="oak" text="Oak" />
           <Radio id="radio2" value="spruce" text="Spruce" />
           <Radio id="radio3" value="chestnut" text="Chestnut" />
         </FormRadioGroup>
 
         <input type="submit" />
+        <button type="button" onClick={() => reset({ tree: 'chestnut' })}>
+          reset
+        </button>
       </form>
     );
   };
@@ -62,13 +70,34 @@ describe('FormRadioGroup', () => {
   });
 
   it('Renders with default value', () => {
-    const onMockFormSubmit = jest.fn();
-
     const { getAllByRole } = render(
-      <TestForm onFormSubmit={onMockFormSubmit} />,
+      <TestForm onFormSubmit={jest.fn()} defaultValues={{ tree: 'oak' }} />,
     );
 
     const radioEls = getAllByRole('radio');
     expect(radioEls.length).toBe(3);
+    expect(radioEls[0]).toBeChecked();
+  });
+
+  it('Reflects form reset', async () => {
+    const user = userEvent.setup();
+    const { getAllByRole, getByText } = render(
+      <TestForm onFormSubmit={jest.fn()} defaultValues={{ tree: 'oak' }} />,
+    );
+
+    await user.click(getByText('reset'));
+
+    expect(getAllByRole('radio')[2]).toBeChecked();
+  });
+
+  it('Stays clickable when value is passed as undefined', async () => {
+    const user = userEvent.setup();
+    const { getAllByRole, getByText } = render(
+      <TestForm onFormSubmit={jest.fn()} value={undefined} />,
+    );
+
+    await user.click(getByText('Spruce'));
+
+    expect(getAllByRole('radio')[1]).toBeChecked();
   });
 });

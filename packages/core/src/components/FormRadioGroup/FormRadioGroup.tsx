@@ -11,6 +11,7 @@ const FormRadioGroup = <T extends FieldValues>({
   isRequired = false,
   control,
   children,
+  value,
   ...props
 }: FormRadioGroupProps<T>) => {
   const { field } = useController<T>({
@@ -26,7 +27,10 @@ const FormRadioGroup = <T extends FieldValues>({
         field.onChange(value as unknown as ChangeEvent);
       }}
       isRequired={isRequired}
-      {...props}>
+      {...props}
+      // The form owns the value; an explicit `value` still wins so callers that
+      // worked around the old unwired group keep working.
+      value={value ?? field.value}>
       {children}
     </RadioGroup>
   );
