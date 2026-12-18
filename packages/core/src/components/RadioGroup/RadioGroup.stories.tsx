@@ -45,7 +45,7 @@ export const HorizontalRadioGroupStories: StoryObj<typeof RadioGroup> = (
     <Fragment>
       <Typography variant="h4">Horizontal Radio Group</Typography>
       <RadioGroup
-        value={'orange'}
+        defaultValue="orange"
         {...args}
         css={{ marginTop: '10px', gap: 10, display: 'flex' }}>
         <Radio id="radio1" value="apple" text="Apple" />
